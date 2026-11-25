@@ -1,10 +1,16 @@
 % RUN_PART1_READING_A  Part I results script (publish this).
 % Tasks: C04, C05, C06     Report: Section B.3 deliverables
 % PROVIDED DATA: make_phantom for section 5; everything else needs only A.
-
+clear; clc; close all;
 %% Part I - Setup
-% TODO: build geometry and A for Bench (sharp 0.8 px, blurry 2 px) and Clinical (sharp 0.75, blurry 3).
-
+% Building geometry and A for Bench (sharp 0.8 px, blurry 2 px) and Clinical (sharp 0.75, blurry 3).
+bench=make_geometry(16, 12); % p = 16, q = 12
+% Contents are [P, Q, D, side] for a geometry, access with bench.P, bench.Q, etc.
+%16*16 = 256 pixels, 12*4 = 48 sources, 48 detectors, 6*12^2 = 864 measurements
+clinical=make_geometry(64, 24); % p = 64, q = 24
+%64*64 = 4096 pixels, 24*4 = 96 sources, 96 detectors, 6*24^2 = 3456 measurements
+plot_geometry(bench); % plot the bench geometry
+plot_geometry(clinical, 1:10); % plot first 10 measurements of clinical geometry
 %% 1. Clinical sensitivity maps (rows of A)  [C05]
 % TODO: for sharp and blurry w, show four rows each as p-by-p images:
 %       a short ray near a corner and a long ray through the center (+2 more of your choice).
