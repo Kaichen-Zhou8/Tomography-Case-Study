@@ -15,3 +15,4 @@ colormap gray;
 axis image;
 colormap gray;
 title('p = 64 phantom');
+
