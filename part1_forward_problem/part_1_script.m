@@ -32,3 +32,13 @@ plot_geometry(clinical, 1:10); % plot first 10 measurements of clinical geometry
 % TODO: confirm x = X(:) ordering with a reshape round-trip test.
 % TODO: note what only p = 64 reveals (small low-contrast features).
 % TODO (optional): repeat with 'brain'.
+%% C04: Shepp-Logan phantom at p = 16 and p = 64
+figure;                                              % new figure, captured by publish
+subplot(1,2,1);                                      % left panel: bench size
+imagesc(make_phantom(16));                   % show the 16-by-16 phantom.    Removed Shepp - Bradley
+axis image; colormap gray; colorbar;                 % square pixels, grayscale, intensity key
+title('Shepp-Logan, p = 16');
+subplot(1,2,2);                                      % right panel: clinical size
+imagesc(make_phantom(64));                   % show the 64-by-64 phantom
+axis image; colormap gray; colorbar;
+title('Shepp-Logan, p = 64');    %Works when the code is ran as a section (generates 2 graphs on matlab) - Bradley
