@@ -24,7 +24,7 @@ function test_part1_functions()
 %% Test 5 - phantom stacking convention
 % Goal: confirm x = X(:) matches k = i + (j-1)p, and reshape(x,p,p) recovers X.
 
-p = 16;                                          % bench image size
+p = 16;                                          % bench image size #1 from task sheet 16 c04, tests confirmed to work for p = 16 and p =64
 X = make_phantom(p);                     % p-by-p phantom image (make_phantom only takes 1 arguement, so i had to remove shepp,- Bradley)
 x = X(:);                                        % stack columns into an n-by-1 vector, n = p^2
 
