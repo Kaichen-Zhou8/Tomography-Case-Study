@@ -12,7 +12,22 @@ function test_part1_functions()
 % TODO: check A_ij = 1 for a pixel center exactly on the ray.
 
 %% Test 3 - measure
-% TODO: nu = 0 gives v = 0; for nu > 0, rms(v)/rms(A x) is close to nu.
+rng(1);                                      % fixed seed so the published output is repeatable
+[Pb,Qb,Db,~] = make_geometry(16,12);         % bench geometry (m = 864, n = 256)
+Ab = make_forward(Pb, Qb, Db, 0.8/16);       % bench scanner, w = 0.8 px in unit-square units
+x  = make_phantom(16);                       % your make_phantom takes only p
+x  = x(:);                                   % stack into an n-by-1 vector
+y_exact = Ab*x;                              % noise-free reference
+
+[y, v] = measure(Ab, x, 0);                  % nu = 0: exact data
+assert(norm(v) == 0 && norm(y - y_exact) == 0, 'nu = 0 should give v = 0');
+
+nu = 0.01;                                   % 1% relative noise
+[y, v] = measure(Ab, x, nu);                 % noisy data
+ratio = norm(v)/norm(y_exact);               % equals rms(v)/rms(Ax), both have m entries
+fprintf('rms(v)/rms(Ax) = %.4f (nu = %.4f)\n', ratio, nu);
+assert(abs(ratio - nu) < 0.2*nu, 'Noise level not close to nu');
+disp('Test 3 passed');
 
 %% Test 4 - reference matrix
 % TODO: bench, w = 0.8 px: norm(A - Aref.A, 'fro') < 1e-8 using load_reference_matrix.

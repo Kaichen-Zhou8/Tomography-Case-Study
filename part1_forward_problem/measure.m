@@ -8,5 +8,9 @@ function [y, v] = measure(A, x, nu)
 %   Noise model from Section B.1:
 %     v = nu * norm(y0)/sqrt(m) * randn(m,1),  y0 = A x
 
-%% TODO: compute y0, scale noise, return y = y0 + v (v = 0 when nu = 0).
+%% Compute y0, scale noise, return y = y0 + v (v = 0 when nu = 0)
+m  = size(A,1);                          % number of measurements (rows of A)
+y0 = A*x;                                % exact, noise-free data
+v  = nu*norm(y0)/sqrt(m)*randn(m,1);     % noise: rms(v) = nu * rms(y0); all zeros if nu = 0
+y  = y0 + v;                             % recorded data
 end
