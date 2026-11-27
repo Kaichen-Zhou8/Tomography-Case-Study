@@ -48,7 +48,7 @@ for k = 1:4                                          % loop over 4 panels (not p
     imagesc(map(A_sharp, rows(k)));                  % row of A as a 64-by-64 image
     axis image off;                                  % square pixels, hide axes
     colormap gray;                                   % grayscale
-    clim([0 1]);                                     % common scale: A_ij is in [0,1]
+    clim([0 1]);                                     % color map minumum
     title(names{k});                                 % which ray this is
 end
 sgtitle('Clinical sensitivity maps: sharp, w = 0.75 px');
