@@ -15,7 +15,7 @@ function test_part1_functions()
 rng(1);                                      % fixed seed so the published output is repeatable
 [Pb,Qb,Db,~] = make_geometry(16,12);         % bench geometry (m = 864, n = 256)
 Ab = make_forward(Pb, Qb, Db, 0.8/16);       % bench scanner, w = 0.8 px in unit-square units
-x  = make_phantom(16);                       % your make_phantom takes only p
+x  = make_phantom(16);                       
 x  = x(:);                                   % stack into an n-by-1 vector
 y_exact = Ab*x;                              % noise-free reference
 
@@ -54,7 +54,7 @@ k = i + (j-1)*p;                                 % its position in the stacked v
 assert(x(k) == X(i,j), ...                       % the stacked entry must equal the image pixel
        'Stacking index k = i+(j-1)p failed');
 
-[P,~,~,~] = make_geometry(p,12);                 % pixel centers from your C01 function (q is irrelevant here)
+[P,~,~,~] = make_geometry(p,12);                 
 assert(abs(P(k,1) - (j-0.5)/p) < 1e-12, ...      % x-coordinate of center: (j - 1/2)/p
        'P x-coordinate mismatch');
 assert(abs(P(k,2) - (1-(i-0.5)/p)) < 1e-12, ... % y-coordinate of center: 1 - (i - 1/2)/p
