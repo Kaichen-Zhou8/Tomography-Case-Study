@@ -11,18 +11,17 @@ function A = make_forward(P, Q, D, w)
 %   NO loops over i or j.
 
 %% Ray directions
-% TODO: U = D - Q;  c = sum(Q.*U, 2).
-%
+U = D - Q;
+c = sum(Q.*U, 2);
+
 %% Projection parameter tau_ij
-% TODO: numerators U*P' - c; divide row i by ||u_i||^2; clamp to [0,1].
-%
+tau = (U*P' - c) ./ sum(U.^2, 2);
 %% Distance to the closest point on the segment
-% TODO: closest point s_i + tau_ij u_i; dist_ij via implicit expansion.
-%
-%% Gaussian sensitivity
-% TODO: exp(-dist.^2 / (2 w^2)).
-%
+dist = sqrt(sum((Q + tau.*U - P).^2, 2));
+A = exp(-dist.^2 / (2 * w^2));
 %% Clinical size only
 % TODO: zero entries < 1e-6 and convert to sparse (decide where: here or in a wrapper).
-%       Avoid building a dense 6144 x 4096 intermediate if memory is tight.
+if size(Q, 1) > 1000
+    A(A < 1e-6) = 0;
+    A = sparse(A);
 end
