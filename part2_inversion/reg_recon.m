@@ -14,7 +14,10 @@ function xh = reg_recon(A, y, lambda)
 
 %% Choose the smaller system
 % TODO: compare m and n; build the corresponding square matrix.
-%
-%% Solve
-% TODO: backslash; map back to x if using the m-by-m form.
+if size(A, 2) <= size(A, 1)
+    A_inv=(A'*A + lambda*eye(size(A,2)))\A';
+    xh=A_inv*y;
+else
+    A_inv=A*(A*A' + lambda*eye(size(A,1)))^(-1);
+    xh=A_inv*y;
 end
