@@ -40,7 +40,7 @@ positions_D=positions_Q;
 %for now I will use the same positions for both sources and detectors, 
 %all sources and detectors are on the boundary of the unit square.
 %Since the pairing will be done with indices.
-%it will still be compatiable with an approach where the source and detector positions are different.
+%it will still be compatible with an approach where the source and detector positions are different.
 
 %% All pairs on different sides
 
