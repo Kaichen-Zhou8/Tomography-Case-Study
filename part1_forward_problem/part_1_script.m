@@ -89,11 +89,39 @@ sgtitle('Clinical coverage map A^T 1');
 
 %% 3. Bench point-source responses (columns of A)  [C06]
 % TODO: plot A*e_j for a center pixel and a corner pixel, sharp and blurry.
+pb = bench.p;
+Ab_sharp = make_forward(bench.P, bench.Q, bench.D, 0.8/pb);
+Ab_blur = make_forward(bench.P, bench.Q, bench.D, 2.0/pb);
+mb = size(Ab_sharp,1);
+kc = 8+(8-1)*pb;
+kk = 1;
+%%%%%%%%
+figure;
+subplot(2,2,1); plot(Ab_sharp(:,kc)); title('Sharp center pixel'); xlabel('measurement i'); ylabel('A e_j');
+subplot(2,2,2); plot(Ab_sharp(:,kk)); title('Sharp corner pixel'); xlabel('measurement i'); 
+subplot(2,2,3); plot(Ab_blur(:,kc)); title('Blurry center pixel'); xlabel('measurement i'); ylabel('A e_j');
+subplot(2,2,4); plot(Ab_blur(:,kk)); title('Blurry corner pixel'); xlabel('measurement i'); 
+sgtitle('Bench point responses A e_j') %%%%REVIEW
+
+%Y lims match so sharp and blury compare
+ax = findall(gcf, 'Type','axes'); set(ax, 'YLim', [0 1]);
+fprintf('Rays touching center pixel (A>0.5): sharp %d, blurry %d\n', ...
+        nnz(Ab_sharp(:,kc) > 0.5), nnz(Ab_blur(:,kc) > 0.5));
+
 
 %% 4. Bench overlap: mean cosine of angle between rows  [C06]
 % TODO: normalize rows, form the Gram matrix, average over i ~= k WITHOUT loops.
 % TODO: report for sharp and blurry; write one sentence on what a large mean
 %       cos(theta) says about new information per extra measurement.
+meancos = @(A) (sum(sum((A./vecnorm(A,2,2)) * (A./vecnorm(A,2,2))')) ...
+- size(A,1)) / (size(A,1)^2 - size(A,1));
+ %(A./vecnorm(A,2,2)) has unit rows, so the diagonal of the Gram matrix is all 1s,
+% and its trace equals m. Subtract m, divide by the number of pairs i === k.
+mc_sharp = meancos(Ab_sharp);
+mc_blur  = meancos(Ab_blur);
+fprintf('Mean cos(theta_ik), i~=k:  sharp = %.4f,  blurry = %.4f\n', mc_sharp, mc_blur);
+  %a large mean cos(theta) means rows look at nearly the same pixels,
+% so each extra measurement adds little new information (the rows are nearly redundant).
 
 %% 5. Phantom at p = 16 and p = 64  [C04] [phantom]
 % TODO: get_phantom(16,'shepp'), get_phantom(64,'shepp'); show both.
