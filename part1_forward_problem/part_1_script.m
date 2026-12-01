@@ -2,6 +2,7 @@
 % Tasks: C04, C05, C06     Report: Section B.3 deliverables
 % PROVIDED DATA: make_phantom for section 5; everything else needs only A.
 clear; clc; close all;
+run(fullfile(fileparts(mfilename('fullpath')), '..', 'setup_project.m'));
 %% Part I - Setup
 % Building geometry and A for Bench (sharp 0.8 px, blurry 2 px) and Clinical (sharp 0.75, blurry 3).
 %bench=make_geometry(16, 12); % p = 16, q = 12
