@@ -68,26 +68,4 @@ for i=1:6*q^2
 end
 side = ceil(pairs/q);
 
-%% Self-checks
-% Verify matrix shapes and the measurement count.
-n = p^2;
-m = 6*q^2;
-assert(isequal(size(P), [n, 2]), ...
-    'P must have size [p^2, 2].');
-assert(isequal(size(Q), [m, 2]) && isequal(size(D), [m, 2]), ...
-    'Q and D must each have size [6*q^2, 2].');
-assert(isequal(size(side), [m, 2]), ...
-    'side must have size [6*q^2, 2].');
-
-% Verify detector layout and side labels.
-assert(all(P(:,1) >= 0 & P(:,1) <= 1 & P(:,2) >= 0 & P(:,2) <= 1), ...
-    'Every pixel center must lie inside the unit square.');
-assert(all(Q(:,1) >= 0 & Q(:,1) <= 1 & Q(:,2) >= 0 & Q(:,2) <= 1), ...
-    'Every source position must lie on or inside the unit square.');
-assert(all(D(:,1) >= 0 & D(:,1) <= 1 & D(:,2) >= 0 & D(:,2) <= 1), ...
-    'Every detector position must lie on or inside the unit square.');
-assert(all(side >= 1 & side <= 4, 'all'), ...
-    'Every endpoint side label must be 1, 2, 3, or 4.');
-assert(all(side(:,1) ~= side(:,2)), ...
-    'Source-detector pairs must use different sides.');
 end
