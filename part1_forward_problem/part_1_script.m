@@ -150,8 +150,8 @@ fprintf('Mean cos(theta_ik), i~=k:  sharp = %.4f,  blurry = %.4f\n', mc_sharp, m
 % TODO: normalize rows, form the Gram matrix, average over i ~= k WITHOUT loops.
 % TODO: report for sharp and blurry; write one sentence on what a large mean
 %       cos(theta) says about new information per extra measurement.
-meancos = @(A) (sum(sum((A./vecnorm(A,2,2)) * (A./vecnorm(A,2,2))')) ...
-- size(A,1)) / (size(A,1)^2 - size(A,1));
+meancos = @(A) (sum(sum((A./vecnorm(A,2,2)) * (A./vecnorm(A,2,2))'))...
+- size(A,1)) / (size(A,1)^2 - size(A,1)); %%%DISTANCE %%A/vecnorm divides each row by its length %%Size dividedes by the number of off diagnol entries, which gives the average
  %(A./vecnorm(A,2,2)) has unit rows, so the diagonal of the Gram matrix is all 1s,
 % and its trace equals m. Subtract m, divide by the number of pairs i === k.
 mc_sharp = meancos(Ab_sharp);
