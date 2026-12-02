@@ -2,6 +2,7 @@
 % Tasks: C04, C05, C06     Report: Section B.3 deliverables
 % PROVIDED DATA: make_phantom for section 5; everything else needs only A.
 clear; clc; close all;
+run(fullfile(fileparts(mfilename('fullpath')), '..', 'setup_project.m'));
 %% Part I - Setup
 % Building geometry and A for Bench (sharp 0.8 px, blurry 2 px) and Clinical (sharp 0.75, blurry 3).
 %bench=make_geometry(16, 12); % p = 16, q = 12
@@ -162,11 +163,11 @@ fprintf('Mean cos(theta_ik), i~=k:  sharp = %.4f,  blurry = %.4f\n', mc_sharp, m
 %% C04: Shepp-Logan phantom at p = 16 and p = 64
 figure;                                              % new figure, captured by publish
 subplot(1,2,1);                                      % left panel: bench size
-imagesc(make_phantom(16));                   % show the 16-by-16 phantom.    Removed Shepp - Bradley
+imagesc(make_phantom(16, 'shepp'));                   % show the 16-by-16 phantom.    Removed Shepp - Bradley
 axis image; colormap gray; colorbar;                 % square pixels, grayscale, intensity key
 title('Shepp-Logan, p = 16');
 subplot(1,2,2);                                      % right panel: clinical size
-imagesc(make_phantom(64));                   % show the 64-by-64 phantom
+imagesc(make_phantom(64, 'shepp'));                   % show the 64-by-64 phantom
 axis image; colormap gray; colorbar;
 title('Shepp-Logan, p = 64');    %Works when the code is ran as a section (generates 2 graphs on matlab) - Bradley
 

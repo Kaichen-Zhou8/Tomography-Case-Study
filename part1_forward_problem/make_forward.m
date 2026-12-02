@@ -31,8 +31,8 @@ tau = min(1, max(0, tau));   % Bounds it
 %% Distance to the closest point on the segment
 dx = P(:,1)' - Q(:,1) - tau.*U(:,1);   % m-by-n dx and dy stand for difference in x and y distance
 dy = P(:,2)' - Q(:,2) - tau.*U(:,2);   % m-by-n
-dist2 = dx.^2 + dy.^2; %pythagoerom thereom for combinded difference in distance
-A = exp(-dist2.^2 / (2 * w^2));
+dist2 = dx.^2 + dy.^2; %Pythagorean theorem for combined difference in distance
+A = exp(-dist2 / (2 * w^2));
 %% Clinical size only
 % TODO: zero entries < 1e-6 and convert to sparse (decide where: here or in a wrapper).
 if size(Q, 1) > 1000
