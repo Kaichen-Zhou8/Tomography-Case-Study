@@ -55,13 +55,13 @@ for k = 1:4         % loop over 4 panels (not pixels)
 end
 sgtitle('Clinical sensitivity maps: sharp, w = 0.75 px');
 
-figure;                                              % blurry figure
+figure;     % blurry figure
 for k = 1:4
     subplot(1,4,k);
-    imagesc(map(A_blurry, rows(k)));                 % same four rays, blurry A
+    imagesc(map(A_blurry, rows(k)));    % same four rays, blurry A
     axis image off;
     colormap gray;
-    clim([0 1]);                                     % same scale as the sharp figure
+    clim([0 1]);       % same scale as the sharp figure
     title(names{k});
 end
 sgtitle('Clinical sensitivity maps: blurry, w = 3 px')
