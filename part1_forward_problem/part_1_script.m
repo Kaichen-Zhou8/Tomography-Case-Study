@@ -154,6 +154,7 @@ meancos = @(A) (sum(sum((A./vecnorm(A,2,2)) * (A./vecnorm(A,2,2))'))...
 - size(A,1)) / (size(A,1)^2 - size(A,1)); %%%DISTANCE %%A/vecnorm divides each row by its length %%Size dividedes by the number of off diagnol entries, which gives the average
  %(A./vecnorm(A,2,2)) has unit rows, so the diagonal of the Gram matrix is all 1s,
 % and its trace equals m. Subtract m, divide by the number of pairs i === k.
+%@a makes it an anoynmous function
 mc_sharp = meancos(Ab_sharp);
 mc_blur  = meancos(Ab_blur);
 fprintf('Mean cos(theta_ik), i~=k:  sharp = %.4f,  blurry = %.4f\n', mc_sharp, mc_blur);
