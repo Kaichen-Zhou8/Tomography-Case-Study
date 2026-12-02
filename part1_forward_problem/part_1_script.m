@@ -25,18 +25,19 @@ A_sharp = make_forward(P, Q, D, 0.75/p);
 A_blurry = make_forward(P, Q, D, 3.00/p);
 
 %Picking four rays(will use the same row and sharp and blurry for most accuracy)
-U = D - Q;
-len = vecnorm(U, 2, 2); %vecnorm is what i found to calculate the euclidian norm
+U = D - Q; %computes the direction of every ray at once %Q is source position, D is detector
+len = vecnorm(U, 2, 2); %vecnorm is what i found to calculate the euclidian norm, turns each row into a distance
 mid = (Q+D)/2; %midpoint formula
 short = len <prctile(len, 25); %find data points in len below 25th percebntile
 long = len> prctile(len,90); %will find data points in array name len that will find data points above 90th percentile
 pick = @(mask, pt) subsetmin(mask, vecnorm(mid - pt, 2, 2));
 i1 = pick(short, [0,0]);
 i2 = pick(short,[1,1]); %long ray through center
-distc = abs(U(:,1).*(0.5 - Q(:,2)) - U(:,2).*(0.5 - Q(:,1))) ./ len;
-distc(~long) = inf;
-[~, i3] = min(distc);                             % long ray through the center
-i4 = pick(long, [0.25 0.75]);                     % long ray off-center 
+distc = abs(U(:,1).*(0.5 - Q(:,2)) - U(:,2).*(0.5 - Q(:,1))) ./ len; %This is the 
+% perpendicular distance from the image center (0.5, 0.5) to the infinite line through each ray, for all rays at once.
+distc(~long) = inf; %Setting  distance to inf means long can never win the minimum in the next line.
+[~, i3] = min(distc);    %returns smallest value and position                         % long ray through the center
+i4 = pick(long, [0.25 0.75]); %takes which long ray is closest to those points                    % long ray off-center 
 rows = [i1 i2 i3 i4];
 names = {'short, near corner', 'short, opposite corner'
          'long, through center', 'long, off-center'};
@@ -89,25 +90,55 @@ sgtitle('Clinical coverage map A^T 1');
 
 %% 3. Bench point-source responses (columns of A)  [C06]
 % TODO: plot A*e_j for a center pixel and a corner pixel, sharp and blurry.
-pb = bench.p;
-Ab_sharp = make_forward(bench.P, bench.Q, bench.D, 0.8/pb);
-Ab_blur = make_forward(bench.P, bench.Q, bench.D, 2.0/pb);
-mb = size(Ab_sharp,1);
-kc = 8+(8-1)*pb;
-kk = 1;
-%%%%%%%%
-figure;
-subplot(2,2,1); plot(Ab_sharp(:,kc)); title('Sharp center pixel'); xlabel('measurement i'); ylabel('A e_j');
-subplot(2,2,2); plot(Ab_sharp(:,kk)); title('Sharp corner pixel'); xlabel('measurement i'); 
-subplot(2,2,3); plot(Ab_blur(:,kc)); title('Blurry center pixel'); xlabel('measurement i'); ylabel('A e_j');
-subplot(2,2,4); plot(Ab_blur(:,kk)); title('Blurry corner pixel'); xlabel('measurement i'); 
-sgtitle('Bench point responses A e_j') %%%%REVIEW
+pb = bench.p;                                    % pixels per side for bench (16)
+Ab_sharp = make_forward(bench.P, bench.Q, bench.D, 0.8/pb);  % bench sharp A, w = 0.8 px converted to unit-square units
+Ab_blur  = make_forward(bench.P, bench.Q, bench.D, 2.0/pb);  % bench blurry A, w = 2 px converted to unit-square units
+mb = size(Ab_sharp,1);                           % number of measurements (864); not used later, safe to delete
+kc = 8+(8-1)*pb;                                 % stacked index of center pixel (row 8, col 8): k = i + (j-1)p
+kk = 1;                                          % stacked index of corner pixel (row 1, col 1), top-left
 
-%Y lims match so sharp and blury compare
-ax = findall(gcf, 'Type','axes'); set(ax, 'YLim', [0 1]);
+figure;                                          % new figure (publish captures it)
+subplot(2,2,1);                                  % top-left panel: sharp, center pixel
+plot(Ab_sharp(:,kc));                            % column kc of A = A*e_j: sensitivity of every measurement to the center pixel
+title('Sharp center pixel');                     % panel label
+xlabel('measurement i'); ylabel('A e_j');        % x: measurement index, y: data produced if only this pixel absorbs
+subplot(2,2,2);                                  % top-right panel: sharp, corner pixel
+plot(Ab_sharp(:,kk));                            % column 1 of A: sensitivity of every measurement to the corner pixel
+title('Sharp corner pixel');
+xlabel('measurement i');
+subplot(2,2,3);                                  % bottom-left panel: blurry, center pixel
+plot(Ab_blur(:,kc));                             % blurry version of the center-pixel response
+title('Blurry center pixel');
+xlabel('measurement i'); ylabel('A e_j');
+subplot(2,2,4);                                  % bottom-right panel: blurry, corner pixel
+plot(Ab_blur(:,kk));                             % blurry version of the corner-pixel response
+title('Blurry corner pixel');
+xlabel('measurement i');
+sgtitle('Bench point responses A e_j');          % overall title above all four panels (semicolon added to stop console echo)
+
+% Make the y-axis limits match so sharp and blurry can be compared directly
+ax = findall(gcf, 'Type','axes');                % collect all four axes in the current figure
+set(ax, 'YLim', [0 1]);                          % A_ij lies in [0,1], so use that range on every panel
+
+% Count rays that strongly "see" the center pixel (sensitivity above 0.5)
 fprintf('Rays touching center pixel (A>0.5): sharp %d, blurry %d\n', ...
-        nnz(Ab_sharp(:,kc) > 0.5), nnz(Ab_blur(:,kc) > 0.5));
+        nnz(Ab_sharp(:,kc) > 0.5), nnz(Ab_blur(:,kc) > 0.5));   % nnz counts true entries; blurry should be larger
 
+%% 4. Bench overlap: mean cosine of angle between rows  [C06]
+An_sharp = Ab_sharp ./ vecnorm(Ab_sharp, 2, 2);  % divide each row by its length, so every row has length 1 (sharp)
+An_blur  = Ab_blur  ./ vecnorm(Ab_blur,  2, 2);  % same for blurry
+
+G_sharp = An_sharp * An_sharp';                  % Gram matrix: entry (i,k) = dot product of unit rows = cos(theta_ik)
+G_blur  = An_blur  * An_blur';                   % same for blurry
+
+m4 = size(G_sharp, 1);                           % number of measurements (864)
+mc_sharp = (sum(G_sharp(:)) - m4) / (m4^2 - m4); % sum all entries, subtract the m4 diagonal 1s, divide by number of pairs i ~= k
+mc_blur  = (sum(G_blur(:))  - m4) / (m4^2 - m4); % same for blurry
+
+fprintf('Mean cos(theta_ik), i~=k:  sharp = %.4f,  blurry = %.4f\n', mc_sharp, mc_blur);  % report both means
+
+% Report sentence: a large mean cos(theta) means rows look at nearly the same pixels,
+% so each extra measurement adds little new information (rows are nearly redundant).
 
 %% 4. Bench overlap: mean cosine of angle between rows  [C06]
 % TODO: normalize rows, form the Gram matrix, average over i ~= k WITHOUT loops.
