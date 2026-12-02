@@ -18,12 +18,16 @@ clinical = struct('P',P, 'Q',Q, 'D',D, 'side',side, 'p',64, 'q',32);
 plot_geometry(bench); % plot the bench geometry
 plot_geometry(clinical, 1:10); % plot first 10 measurements of clinical geometry
 %% 1. Clinical sensitivity maps (rows of A)  [C05]
+
+%shows mhow many pixels the array sees, which is revealed by the brightness, black = 0, ray never sees it. More stuff near the center, figure 4
+
+%%FIGURE 3: Sharp rays, narrower, so it can miss more detail.
 p = clinical.p;
 P = clinical.P; Q = clinical.Q; D = clinical.D;
 m = size(Q,1);
 %Build A for both of the widths, dividing by p
-A_sharp = make_forward(P, Q, D, 0.75/p);
-A_blurry = make_forward(P, Q, D, 3.00/p);
+A_sharp = make_forward(P, Q, D, 0.75/p); %%Line Thickness
+A_blurry = make_forward(P, Q, D, 3.00/p);%%Thicker LINE
 
 %Picking four rays(will use the same row and sharp and blurry for most accuracy)
 U = D - Q; %computes the direction of every ray at once %Q is source position, D is detector
@@ -40,7 +44,7 @@ distc(~long) = inf; %Setting  distance to inf means long can never win the minim
 [~, i3] = min(distc);    %returns smallest value and position                         % long ray through the center
 i4 = pick(long, [0.25 0.75]); %takes which long ray is closest to those points                    % long ray off-center 
 rows = [i1 i2 i3 i4];
-names = {'short, near corner', 'short, opposite corner'
+names = {'short, near corner', 'short, opposite corner', ...
          'long, through center', 'long, off-center'};
     
 map = @(A,i) reshape(full(A(i,:)), p,p);
@@ -73,7 +77,7 @@ sgtitle('Clinical sensitivity maps: blurry, w = 3 px')
 
 %% 2. Clinical coverage map (A' * 1)  [C05]
 % TODO: image of the coverage map for sharp and blurry.
-
+%Blurry is brighter because the blurry rays are wider, meaning more pixels are brighter, so the result is brighter when put side by side to the sharp one
 cov_sharp  = reshape(A_sharp'  * ones(m,1), p, p); % total sensitivity of the scan to each pixel
 cov_blurry = reshape(A_blurry' * ones(m,1), p, p);   % same for blurry
 cmax = max([cov_sharp(:); cov_blurry(:)]);      % one shared upper color limit
@@ -98,7 +102,8 @@ mb = size(Ab_sharp,1);    % number of measurements (864); not used later, safe t
 kc = 8+(8-1)*pb;           % stacked index of center pixel (row 8, col 8): k = i + (j-1)p
 kk = 1;             % stacked index of corner pixel (row 1, col 1), top-left
 
-figure;  %new figure (publish captures it)
+%each peak is one ray (Figure 6) %center pixels have more taller rays becuase it is captured more whereas corners have less, I = the number of measurements, 854
+figure; 
 subplot(2,2,1);    % top-left panel: sharp, center pixel
 plot(Ab_sharp(:,kc));    % column kc of A = A*e_j: sensitivity of every measurement to the center pixel
 title('Sharp center pixel');          % panel label
@@ -116,7 +121,7 @@ plot(Ab_blur(:,kk));       % blurry version of the corner-pixel response
 title('Blurry corner pixel');
 xlabel('measurement i');
 sgtitle('Bench point responses A e_j');   % overall title above all four panels (semicolon added to stop console echo)
-
+%a center pixel is seen by many more rays than a corner pixel, and increasing w widens every response so each pixel is seen by more, and more similar, measurements.
 % Make the y-axis limits match so sharp and blurry can be compared directly
 ax = findall(gcf, 'Type','axes');     % collect all four axes in the current figure
 set(ax, 'YLim', [0 1]);          % A_ij lies in [0,1], so use that range on every panel
@@ -171,7 +176,7 @@ imagesc(make_phantom(64, 'shepp'));        % show the 64-by-64 phantom
 axis image; colormap gray; colorbar;
 title('Shepp-Logan, p = 64');    %Works when the code is ran as a section (generates 2 graphs on matlab) - Bradley
 
-
+% At P=16, averaged into its neighbors (Figure 7) P=16 and P=64, # of pixels
 
 %%Functions: C05
 
