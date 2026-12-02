@@ -143,7 +143,7 @@ mc_blur  = (sum(G_blur(:))  - m4) / (m4^2 - m4);       % same for blurry
 
 fprintf('Mean cos(theta_ik), i~=k:  sharp = %.4f,  blurry = %.4f\n', mc_sharp, mc_blur);  % report both means
 
-% Report sentence: a large mean cos(theta) means rows look at nearly the same pixels,
+%  a large mean cos(theta) means rows look at nearly the same pixels,
 % so each extra measurement adds little new information (rows are nearly redundant).
 
 %% 4. Bench overlap: mean cosine of angle between rows  [C06]
