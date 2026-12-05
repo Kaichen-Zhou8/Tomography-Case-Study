@@ -22,6 +22,21 @@ X1  = add_anomaly(X0b, [0.5 0.5], 3, a);
 dlt = X1 - X0b;
 assert(all(abs(dlt(dlt ~= 0) - a) < 1e-12), 'Contrast on disk must equal a');
 disp('C15 tests passed');
+
+
+%% C16 test: one-pixel anomaly, CR = R_jj  (bench, sharp, lambda = 1)
+p = 16;  lam = 1;  nu = 0.01;
+[P,Q,D,~] = make_geometry(p,12);
+A  = make_forward(P,Q,D,0.8/p);
+delta = reshape(add_anomaly(zeros(p), [0.3 0.7], 1e-6, 1), [], 1);
+j  = find(delta);
+bg = true(p^2,1);  bg(j) = false;
+rng(1);
+[CR, sig, CNR] = detectability(A, lam, delta, nu, bg);
+R  = reg_recon(A, A, lam);                       % R = A_lambda^dagger * A, formed explicitly
+fprintf('CR = %.6f, R_jj = %.6f, max(R(:,j)) = %.6f\n', CR, R(j,j), max(R(:,j)));
+assert(abs(CR - R(j,j)) < 1e-8, 'C16: CR should equal R_jj');
+disp('C16 test passed');
 %% detectability
 % TODO: one-pixel anomaly at pixel j: CR equals R_jj (from the explicit R on bench).
 % TODO: doubling a leaves CR and sig unchanged and doubles CNR.
