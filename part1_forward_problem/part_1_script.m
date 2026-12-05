@@ -47,28 +47,30 @@ rows = [i1 i2 i3 i4];
 names = {'short, near corner', 'short, opposite corner', ...
          'long, through center', 'long, off-center'};
     
-map = @(A,i) reshape(full(A(i,:)), p,p);
-figure;             % sharp figure
-for k = 1:4         % loop over 4 panels (not pixels)
-    subplot(1,4,k);     % panel k of 4
-    imagesc(map(A_sharp, rows(k)));   % row of A as a 64-by-64 image
-    axis image off;      % square pixels, hide axes
-    colormap gray;      % grayscale
-    clim([0 1]);      % color map minumum
-    title(names{k});    % which ray this is
-end
-sgtitle('Clinical sensitivity maps: sharp, w = 0.75 px');
+map = @(A,i) reshape(full(A(i,:)), p, p);
+t = tiledlayout(2,4,'TileSpacing','compact','Padding','compact');
 
-figure;     % blurry figure
 for k = 1:4
-    subplot(1,4,k);
-    imagesc(map(A_blurry, rows(k)));    % same four rays, blurry A
-    axis image off;
-    colormap gray;
-    clim([0 1]);       % same scale as the sharp figure
-    title(names{k});
+    nexttile(k)
+    imagesc(map(A_sharp, rows(k)))
+    axis image off
+    colormap gray
+    clim([0 1])
+    title(names{k},'FontSize',10,'FontWeight','bold')
+
+    nexttile(k+4)
+    imagesc(map(A_blurry, rows(k)))
+    axis image off
+    colormap gray
+    clim([0 1])
+    title(names{k},'FontSize',10,'FontWeight','bold')
 end
-sgtitle('Clinical sensitivity maps: blurry, w = 3 px')
+
+cb = colorbar;
+cb.Layout.Tile = 'east';
+cb.FontSize = 14;
+sgtitle('Clinical sensitivity maps: sharp (top) and blurry (bottom)', ...
+    'FontSize',18,'FontWeight','bold')
 
 
 % TODO: for sharp and blurry w, show four rows each as p-by-p images:
