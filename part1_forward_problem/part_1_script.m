@@ -31,48 +31,70 @@ A_blurry = make_forward(P, Q, D, 3.00/p);%%Thicker LINE
 
 %Picking four rays(will use the same row and sharp and blurry for most accuracy)
 U = D - Q; %computes the direction of every ray at once %Q is source position, D is detector
-len = vecnorm(U, 2, 2); %vecnorm is what i found to calculate the euclidian norm, turns each row into a distance
+len = vecnorm(U, 2, 2); %vecnorm is what i found to calculate the euclidean norm, turns each row into a distance
 mid = (Q+D)/2; %midpoint formula
-short = len <prctile(len, 25); %find data points in len below 25th percebntile
+short = len <prctile(len, 25); %find data points in len below 25th percentile
 long = len> prctile(len,90); %will find data points in array name len that will find data points above 90th percentile
 pick = @(mask, pt) subsetmin(mask, vecnorm(mid - pt, 2, 2));
-i1 = pick(short, [0,0]);
-i2 = pick(short,[1,1]); %long ray through center
+
 distc = abs(U(:,1).*(0.5 - Q(:,2)) - U(:,2).*(0.5 - Q(:,1))) ./ len; %This is the 
 % perpendicular distance from the image center (0.5, 0.5) to the infinite line through each ray, for all rays at once.
 distc(~long) = inf; %Setting  distance to inf means long can never win the minimum in the next line.
-[~, i3] = min(distc);    %returns smallest value and position                         % long ray through the center
-i4 = pick(long, [0.25 0.75]); %takes which long ray is closest to those points                    % long ray off-center 
+
+i1 = pick(short, [0.1, 0.1]); % short ray near a corner (but not with only a few pixels within frame as before)
+
+diagonal = abs(abs(U(:,1)) - abs(U(:,2))) ./ len;
+[~, i2] = min(distc + diagonal); % long diagonal ray closest to the center
+
+horizontal = abs(U(:,2)) ./ len < 0.1;
+i3 = pick(horizontal, [0.5, 0.5]); % horizontal ray near the center
+
+oblique = abs(U(:,2)) > 1.5 * abs(U(:,1));
+dir2 = U(i2,:) ./ len(i2);
+notSameDirection = (U * dir2') ./ len < cosd(10);
+i4 = pick(long & oblique & notSameDirection, [0.1, 0.9]); % off-center oblique ray
 rows = [i1 i2 i3 i4];
-names = {'short, near corner', 'short, opposite corner', ...
-         'long, through center', 'long, off-center'};
+names = {'short corner', 'central diagonal', ...
+         'horizontal', 'off-center oblique'};
     
 map = @(A,i) reshape(full(A(i,:)), p, p);
 t = tiledlayout(2,4,'TileSpacing','compact','Padding','compact');
 
+t.TileSpacing = 'none';
+ax = gobjects(2,4);
+
 for k = 1:4
-    nexttile(k)
+    ax(1,k) = nexttile(k);
     imagesc(map(A_sharp, rows(k)))
     axis image off
     colormap gray
     clim([0 1])
     title(names{k},'FontSize',10,'FontWeight','bold')
 
-    nexttile(k+4)
+    ax(2,k) = nexttile(k+4);
     imagesc(map(A_blurry, rows(k)))
     axis image off
     colormap gray
     clim([0 1])
-    title(names{k},'FontSize',10,'FontWeight','bold')
 end
 
 cb = colorbar;
 cb.Layout.Tile = 'east';
 cb.FontSize = 14;
-sgtitle('Clinical sensitivity maps: sharp (top) and blurry (bottom)', ...
-    'FontSize',18,'FontWeight','bold')
 
-
+drawnow
+label = {'(a) Sharp -- w = 0.75px', '(b) Blurry -- w = 3px'};
+sgtitle('Clinical sensitivity maps', ...
+    'FontSize',16,'FontWeight','bold')
+for r = 1:2
+    rowPos = reshape([ax(r,:).Position],4,[])';
+    x = min(rowPos(:,1));
+    w = max(rowPos(:,1) + rowPos(:,3)) - x;
+    y = max(0.01, min(rowPos(:,2)) - 0.04);
+    annotation('textbox',[x y w 0.03], 'String',label{r}, ...
+        'EdgeColor','none','HorizontalAlignment','center', ...
+        'FontSize',12,'FontWeight','bold');
+end
 % TODO: for sharp and blurry w, show four rows each as p-by-p images:
 %       a short ray near a corner and a long ray through the center (+2 more of your choice).
 % TODO: use a common color scale when comparing sharp vs blurry.
