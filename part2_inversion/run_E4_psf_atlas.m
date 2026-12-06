@@ -32,8 +32,8 @@ for a = 1:3  % loop over lambdas (not pixels)
 %% Peak and spread
         psf = PSF{a,b};
         peak(a,b) = psf(j);   % R_jj
-        dj  = sigma + sigma(j) - 2*(P*P(j,:)'); % Delta_kj for this column only
-        rho(a,b) = sqrt(sum(dj .* psf.^2) / sum(psf.^2));% RMS spread, unit-square units
+        dj  = sigma + sigma(j) - 2*(P*P(j,:)'); % Delta_kj for this column only, %%Finds the squared distance
+        rho(a,b) = sqrt(sum(dj .* psf.^2) / sum(psf.^2));% RMS spread, unit-square units, turns it into distance
     end
 end
 
