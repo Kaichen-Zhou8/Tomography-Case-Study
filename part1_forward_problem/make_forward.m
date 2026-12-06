@@ -29,8 +29,8 @@ c = sum(Q.*U, 2);
 tau = (U*P' - c) ./ sum(U.^2, 2);
 tau = min(1, max(0, tau));   % Bounds it
 %% Distance to the closest point on the segment
-dx = P(:,1)' - Q(:,1) - tau.*U(:,1);   % m-by-n dx and dy stand for difference in x and y distance
-dy = P(:,2)' - Q(:,2) - tau.*U(:,2);   % m-by-n
+dx = P(:,1)' - Q(:,1) - tau.*U(:,1); % m-by-n dx and dy stand for difference in x and y distance
+dy = P(:,2)' - Q(:,2) - tau.*U(:,2); % m-by-n
 dist2 = dx.^2 + dy.^2; %Pythagorean theorem for combined difference in distance
 A = exp(-dist2 / (2 * w^2));
 %% Clinical size only
