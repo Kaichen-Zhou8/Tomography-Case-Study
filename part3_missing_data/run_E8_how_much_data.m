@@ -16,7 +16,7 @@ m  = size(A,1);  n = p^2; % m = 6144, n = 4096
 fs = [0 0.25 0.5 0.75 0.9];  nd = 3;  % dropout fractions, draws each
 nK = zeros(1,numel(fs));  err = zeros(1,numel(fs));
 fprintf('%-6s %-8s %-10s\n','f','|K|','rel. error');
-for i = 1:numel(fs) % loop over fractions (not pixels)
+for i = 1:numel(fs) % loop over fractions
     e = zeros(nd,1);  ks = zeros(nd,1);
     for d = 1:nd % loop over draws
         K  = make_missing_masks('M1', side, fs(i));
