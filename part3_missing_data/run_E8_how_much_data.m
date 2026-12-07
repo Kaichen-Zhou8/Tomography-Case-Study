@@ -66,7 +66,7 @@ for s = 1:2
     subplot(1,2,s); imagesc(reshape(r,p,p)); axis image off; colormap gray;
     clim([0 1]); colorbar; title(['Recoverability, ' nm{s}]);
 end
-sgtitle('E8: M1 vs M2 at the same |K|');
+sgtitle('E8: M1 vs M2' );
 
 % Overlaps A_K*A_K': a random subset of 400 surviving rows keeps the Gram matrix small
 ns = 400;
@@ -79,7 +79,7 @@ for s = 1:2
     subplot(1,2,s); imagesc(G); axis image off; colormap gray; clim([0 1]); colorbar;
     title(sprintf('%s: mean cos = %.3f', nm{s}, (sum(G(:))-ns)/(ns^2-ns)));
 end
-sgtitle('E8: overlaps of surviving rows (400-row subset)');
+sgtitle('E8: overlaps of surviving rows');
 
 % Explanation: M1 drops rows at random, so every pixel keeps some rays and diag(R_K) stays fairly
 % uniform. M2 drops every ray touching the top, so pixels near the top lose their constraints
