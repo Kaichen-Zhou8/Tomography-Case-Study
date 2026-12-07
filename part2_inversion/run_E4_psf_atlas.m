@@ -30,8 +30,8 @@ for a = 1:3  % loop over lambdas (not pixels)
         PSF{a,b} = full(reg_recon(A, A(:,j), lams(a)));   % full(): cellfun and imagesc need dense vectors
 
 %% Peak and spread
-        psf = PSF{a,b};
-        peak(a,b) = psf(j);   % R_jj
+        psf = PSF{a,b}; 
+        peak(a,b) = psf(j);   % R_jj. %%Finds and reads the peak value
         dj  = sigma + sigma(j) - 2*(P*P(j,:)'); % Delta_kj for this column only, %%Finds the squared distance
         rho(a,b) = sqrt(sum(dj .* psf.^2) / sum(psf.^2));% RMS spread, unit-square units, turns it into distance
     end
