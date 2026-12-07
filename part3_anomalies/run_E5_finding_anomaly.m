@@ -62,11 +62,11 @@ subplot(1,3,3); imagesc(reshape(Rdel,p,p)); axis image off; colorbar;
 title('R\delta (lesion image)');
 
 %% Table over lambda
-lams  = [0.1 1 10 100 1000];    % set lams = 10 for a quick first test
+lams  = [0.1 1 10 100 1000]; % set lams = 10 for a quick first test
 y1ref = A*x1;    % noise reference = whole-patient data (Sec. B.1)
 CRv = zeros(size(lams));  SGv = zeros(size(lams));  CNv = zeros(size(lams));
 fprintf('%-8s %-8s %-10s %-8s\n','lambda','CR','sigma_bg','CNR');
-for i = 1:numel(lams)   % loop over lambdas (not pixels)
+for i = 1:numel(lams) % loop over lambdas 
     [CRv(i),SGv(i),CNv(i)] = detectability(A, lams(i), delta, nu, bgmask, y1ref);
     fprintf('%-8g %-8.3f %-10.4g %-8.2f\n', lams(i), CRv(i), SGv(i), CNv(i));
 end
