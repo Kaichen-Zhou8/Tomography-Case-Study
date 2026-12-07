@@ -13,8 +13,8 @@ vals  = X0(X0 > 0);
 v0    = mode(round(vals, 3));
 brain = abs(X0(:) - v0) < 0.02;  % excludes skull, ventricles, small features
 
-% All lesion centers whose whole disk lies inside the brain
-[dx,dy] = meshgrid(-ceil(r):ceil(r));
+% All lesion centers whose whole disk lies inside the brain 
+[dx,dy] = meshgrid(-ceil(r):ceil(r)); 
 kern = double(dx.^2 + dy.^2 <= r^2);  % disk footprint in pixels
 B    = reshape(brain, p, p);
 cnt  = conv2(double(B), kern, 'same');  % brain pixels under the disk at each center
