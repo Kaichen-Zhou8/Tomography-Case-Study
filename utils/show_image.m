@@ -8,13 +8,18 @@ function show_image(v, p, ttl, clim)
 %     clim : [lo hi] common color scale (optional, needed for side-by-side comparisons)
 % PROVIDED DATA: none needed
 v = reshape(v, p, p);   % column-stacked to 2D image
-imagesc(v);             % display as image
-axis image off;         % square pixels, hide axes
-colormap gray;          % grayscale
+imagesc(v);
+% display as image
+axis image off;
+% square pixels, hide axes
+colormap gray;
+% grayscale
 if nargin > 3 && ~isempty(clim)
-    caxis(clim);        % common color scale for fair comparison
+    caxis(clim);
+    % common color scale for fair comparison
 end
-colorbar;               % show color scale
+colorbar;
+% show color scale
 if nargin > 2 && ~isempty(ttl)
     title(ttl);
 end
