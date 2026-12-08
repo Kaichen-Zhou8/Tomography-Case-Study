@@ -90,7 +90,7 @@ for r = 1:2
     rowPos = reshape([ax(r,:).Position],4,[])';
     x = min(rowPos(:,1));
     w = max(rowPos(:,1) + rowPos(:,3)) - x;
-    y = max(0.01, min(rowPos(:,2)) - 0.04);
+    y = max(0.01, min(rowPos(:,2)) - 0.07);
     annotation('textbox',[x y w 0.03], 'String',label{r}, ...
         'EdgeColor','none','HorizontalAlignment','center', ...
         'FontSize',12,'FontWeight','bold');
@@ -115,7 +115,7 @@ subplot(1,2,2);
 imagesc(cov_blurry);            % coverage image, blurry
 axis image off; colormap gray; clim([0 cmax]);       % same scale
 title('Coverage, blurry'); colorbar;
-sgtitle('Clinical coverage map A^T 1');
+sgtitle('Clinical coverage map A^T 1', 'FontWeight', 'bold');
 
 %% 3. Bench point-source responses (columns of A)  [C06]
 % TODO: plot A*e_j for a center pixel and a corner pixel, sharp and blurry.
@@ -144,7 +144,8 @@ subplot(2,2,4);             % bottom-right panel: blurry, corner pixel
 plot(Ab_blur(:,kk));       % blurry version of the corner-pixel response
 title('Blurry corner pixel');
 xlabel('measurement i');
-sgtitle('Bench point responses A e_j');   % overall title above all four panels (semicolon added to stop console echo)
+sgtitle('Bench point responses A e_j', 'FontWeight', 'bold' ...
+    );   % overall title above all four panels (semicolon added to stop console echo)
 %a center pixel is seen by many more rays than a corner pixel, and increasing w widens every response so each pixel is seen by more, and more similar, measurements.
 % Make the y-axis limits match so sharp and blurry can be compared directly
 ax = findall(gcf, 'Type','axes');     % collect all four axes in the current figure
@@ -200,6 +201,9 @@ subplot(1,2,2);                % right panel: clinical size
 imagesc(make_phantom(64, 'shepp'));        % show the 64-by-64 phantom
 axis image; colormap gray; colorbar;
 title('Shepp-Logan, p = 64');    %Works when the code is ran as a section (generates 2 graphs on matlab) - Bradley
+
+title('Shepp-Logan, p = 64');
+sgtitle('Shepp-Logan Phantom at Two Resolutions', 'FontWeight', 'bold');
 
 % At P=16, averaged into its neighbors (Figure 7) P=16 and P=64, # of pixels
 
