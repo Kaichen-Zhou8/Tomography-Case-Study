@@ -49,8 +49,9 @@ figure;
 subplot(1,2,1); imagesc(reshape(x,p,p));    axis image off; colormap gray; colorbar;
 title('True phantom');
 subplot(1,2,2); imagesc(reshape(xhat,p,p)); axis image off; colormap gray; colorbar;
-title('A^\dagger y, blurry, \nu = 0.05');
+title('Blurry reconstruction, v = 0.05')
 fprintf('Failed recon: relative error = %.3e\n', norm(xhat - x)/norm(x));
+sgtitle('Failed Reconstruction of Blurry Bench Scanner', 'FontWeight', 'bold')
 
 %% Interpretation notes
 % Why the rule holds: xhat - x = A_dagger*v, and each entry is an inner product of a row
