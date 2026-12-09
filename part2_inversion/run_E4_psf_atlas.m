@@ -39,17 +39,34 @@ end
 
 figure;   % atlas: rows = lambda, cols = position
 for a = 1:3
-    cmax = max(cellfun(@(z) max(z), PSF(a,:)));  % common color scale within each lambda
-    cmin = min(cellfun(@(z) min(z), PSF(a,:))); %Finds smallest PSF for the three positions for one of lambda, allows all three in the row to share a common color scale
+    cmax = max(cellfun(@(z) max(z), PSF(a,:)));
+    cmin = min(cellfun(@(z) min(z), PSF(a,:)));
     for b = 1:3
-        subplot(3,3,(a-1)*3+b);
-        imagesc(reshape(PSF{a,b},p,p)); axis image off; colormap gray;
-        clim([cmin cmax]); colorbar;
-        title(sprintf('%s, \\lambda = %g', names{b}, lams(a)));
+        ax = subplot(3,3,(a-1)*3+b);
+        psfImage = reshape(PSF{a,b},p,p);
+        imagesc(ax,psfImage); axis(ax,'image'); axis(ax,'off');
+        colormap(ax,gray);
+        clim(ax,[cmin cmax]);
+
+        [~,maxIdx] = max(PSF{a,b});
+        [row,col] = ind2sub([p,p],maxIdx);
+        radius = 8;
+        span = min(p,2*radius+1);
+        xStart = min(max(col-radius,1),p-span+1);
+        yStart = min(max(row-radius,1),p-span+1);
+        xlim(ax,[xStart xStart+span]);
+        ylim(ax,[yStart yStart+span]);
+
+        title(ax,sprintf('%s, \\lambda = %g', names{b}, lams(a)), ...
+            'FontSize',13);
+        cb = colorbar(ax);
+        cb.FontSize = 11;
+
+        ax.Position = [0.04+(b-1)*0.32, 0.04+(3-a)*0.32, 0.27, 0.27];
     end
 end
-sgtitle('E4: PSF atlas, clinical sharp w');
-
+    
+exportgraphics(gcf, 'psf_atlas.pdf', 'ContentType', 'vector');
 %% Table
 fprintf('%-8s %-10s %-12s %-12s\n','lambda','position','peak R_jj','rho (px)');
 for a = 1:3

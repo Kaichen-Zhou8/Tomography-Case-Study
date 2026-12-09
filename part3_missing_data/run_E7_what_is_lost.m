@@ -33,11 +33,18 @@ for s = 1:3
 end
 figure;
 for s = 1:3
-    subplot(1,3,s); imagesc(reshape(rm{s},p,p)); axis image off; colormap gray;
-    clim([0 1]); colorbar;  % common scale: diag(R_K) lies in [0,1]
-    title(['Recoverability, ' names{s}]);
+    subplot(1,3,s);
+    imagesc(reshape(rm{s},p,p));
+    axis image off;
+    colormap gray;
+    clim([0 1]);
+    cb = colorbar;
+    cb.FontSize = 16;
+    title(['Recoverability, ' names{s}], 'FontSize', 16);
 end
-sgtitle('E7: recoverability maps, \lambda = 1');
+
+exportgraphics(gcf, 'recoverability.pdf', 'ContentType', 'vector');
+
 
 %% PSFs near the missing side vs the opposite side
 % k = i + (j-1)p, i = row from the top. Row 4 is near the blocked (top) side, row 61 opposite.
@@ -50,13 +57,18 @@ for s = 2:3  % M2 on the top row, M3 on the bottom row
     for t = 1:2
         j = [jn jo];  j = j(t);
         psf = full(reg_recon(AK, AK(:,j), lam)); % R_K e_j
-        subplot(2,2,(s-2)*2 + t); imagesc(reshape(psf,p,p)); axis image off;
-        colormap gray; colorbar;
-        title(sprintf('%s, %s (R_{jj} = %.3f)', names{s}, pl{t}, psf(j)));
+        subplot(2,2,(s-2)*2 + t);
+        imagesc(reshape(psf,p,p));
+        axis image off;
+        colormap gray;
+        cb = colorbar;
+        cb.FontSize = 12;
+        title(sprintf('%s, %s (R_{jj} = %.3f)', names{s}, pl{t}, psf(j)), ...
+            'FontSize', 16);
     end
 end
-sgtitle('E7: PSFs under M2 and M3');
 
+exportgraphics(gcf, 'missing_psf.pdf', 'ContentType', 'vector');
 %% Anomaly placement in M2 (lambda = 10)
 lam2 = 10;  r = 3;  a = 0.1;
 v0    = mode(round(X0(X0 > 0),3)); % same stand-in brain mask as E5/E6
@@ -82,10 +94,16 @@ for t = 1:3   % loop over three placements
     [CR,~,CNR] = detectability(AK2, lam2, delta, nu, bg, y1ref);
     fprintf('%-14s [%.2f %.2f]    %-8.3f %-8.2f\n', labels{t}, c, CR, CNR);
     Rd = reg_recon(AK2, AK2*delta, lam2);  % R_K * delta
-    subplot(1,3,t); imagesc(reshape(Rd,p,p)); axis image off; colormap gray; colorbar;
-    title(['R_K\delta, ' labels{t}]);
+    subplot(1,3,t);
+    imagesc(reshape(Rd,p,p));
+    axis image off;
+    colormap gray;
+    cb = colorbar;
+    cb.FontSize = 16;
+    title(['R_K\delta, ' labels{t}], 'FontSize', 16);
 end
-sgtitle('E7: lesion image under M2, \lambda = 10');
+
+exportgraphics(gcf, 'blocked_anomalies.pdf', 'ContentType', 'vector');
 
 %% Explanation notes
 % A_K lacks every row whose endpoint is on the top side. Pixels near the top were seen mostly by

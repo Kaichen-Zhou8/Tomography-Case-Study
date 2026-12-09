@@ -46,12 +46,25 @@ Ap = pinv(A);
 [y,~] = measure(A,x,0.05);  % worst case: blurry, nu = 0.05
 xhat = Ap*y;
 figure;
-subplot(1,2,1); imagesc(reshape(x,p,p));    axis image off; colormap gray; colorbar;
-title('True phantom');
-subplot(1,2,2); imagesc(reshape(xhat,p,p)); axis image off; colormap gray; colorbar;
-title('Blurry reconstruction, v = 0.05')
+subplot(1,2,1);
+imagesc(reshape(x,p,p));
+axis image off;
+colormap gray;
+cb = colorbar;
+cb.FontSize = 24;
+title('True phantom', 'FontSize', 30);
+
+subplot(1,2,2);
+imagesc(reshape(xhat,p,p));
+axis image off;
+cb = colorbar;
+cb.FontSize = 24;
+title('Blurry reconstruction, v = 0.05', 'FontSize', 30);
+
 fprintf('Failed recon: relative error = %.3e\n', norm(xhat - x)/norm(x));
-sgtitle('Failed Reconstruction of Blurry Bench Scanner', 'FontWeight', 'bold')
+
+exportgraphics(gcf, 'noise_recon.pdf', ...
+    'ContentType', 'vector');
 
 %% Interpretation notes
 % Why the rule holds: xhat - x = A_dagger*v, and each entry is an inner product of a row

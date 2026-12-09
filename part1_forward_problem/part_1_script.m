@@ -69,7 +69,7 @@ for k = 1:4
     axis image off
     colormap gray
     clim([0 1])
-    title(names{k},'FontSize',10,'FontWeight','bold')
+    title(names{k},'FontSize',20,'FontWeight','bold')
 
     ax(2,k) = nexttile(k+4);
     imagesc(map(A_blurry, rows(k)))
@@ -80,21 +80,12 @@ end
 
 cb = colorbar;
 cb.Layout.Tile = 'east';
-cb.FontSize = 14;
+cb.FontSize = 20;
 
 drawnow
-label = {'(a) Sharp -- w = 0.75px', '(b) Blurry -- w = 3px'};
-sgtitle('Clinical sensitivity maps', ...
-    'FontSize',16,'FontWeight','bold')
-for r = 1:2
-    rowPos = reshape([ax(r,:).Position],4,[])';
-    x = min(rowPos(:,1));
-    w = max(rowPos(:,1) + rowPos(:,3)) - x;
-    y = max(0.01, min(rowPos(:,2)) - 0.07);
-    annotation('textbox',[x y w 0.03], 'String',label{r}, ...
-        'EdgeColor','none','HorizontalAlignment','center', ...
-        'FontSize',12,'FontWeight','bold');
-end
+
+exportgraphics(gcf, 'sensitivity.pdf', ...
+    'ContentType', 'vector');
 % TODO: for sharp and blurry w, show four rows each as p-by-p images:
 %       a short ray near a corner and a long ray through the center (+2 more of your choice).
 % TODO: use a common color scale when comparing sharp vs blurry.
@@ -110,12 +101,13 @@ figure;
 subplot(1,2,1);
 imagesc(cov_sharp);    % coverage image, sharp
 axis image off; colormap gray; clim([0 cmax]);   % shared scale for fair comparison
-title('Coverage, sharp'); colorbar;
+title('Coverage, sharp', 'FontSize', 18); colorbar('FontSize', 16);
 subplot(1,2,2);
 imagesc(cov_blurry);            % coverage image, blurry
 axis image off; colormap gray; clim([0 cmax]);       % same scale
-title('Coverage, blurry'); colorbar;
-sgtitle('Clinical coverage map A^T 1', 'FontWeight', 'bold');
+title('Coverage, blurry', 'FontSize', 18); colorbar('FontSize', 16);
+exportgraphics(gcf, 'clinical_coverage.pdf', ...
+    'ContentType', 'vector');
 
 %% 3. Bench point-source responses (columns of A)  [C06]
 % TODO: plot A*e_j for a center pixel and a corner pixel, sharp and blurry.
@@ -127,25 +119,36 @@ kc = 8+(8-1)*pb;           % stacked index of center pixel (row 8, col 8): k = i
 kk = 1;             % stacked index of corner pixel (row 1, col 1), top-left
 
 %each peak is one ray (Figure 6) %center pixels have more taller rays becuase it is captured more whereas corners have less, I = the number of measurements, 854
-figure; 
-subplot(2,2,1);    % top-left panel: sharp, center pixel
-plot(Ab_sharp(:,kc));    % column kc of A = A*e_j: sensitivity of every measurement to the center pixel
-title('Sharp center pixel');          % panel label
-xlabel('measurement i'); ylabel('A e_j');    % x: measurement index, y: data produced if only this pixel absorbs
-subplot(2,2,2);       % top-right panel: sharp, corner pixel
-plot(Ab_sharp(:,kk));     % column 1 of A: sensitivity of every measurement to the corner pixel
-title('Sharp corner pixel');
-xlabel('measurement i');
-subplot(2,2,3);           % bottom-left panel: blurry, center pixel
-plot(Ab_blur(:,kc));        % blurry version of the center-pixel response
-title('Blurry center pixel');
-xlabel('measurement i'); ylabel('A e_j');
-subplot(2,2,4);             % bottom-right panel: blurry, corner pixel
-plot(Ab_blur(:,kk));       % blurry version of the corner-pixel response
-title('Blurry corner pixel');
-xlabel('measurement i');
-sgtitle('Bench point responses A e_j', 'FontWeight', 'bold' ...
-    );   % overall title above all four panels (semicolon added to stop console echo)
+figure;
+subplot(2,2,1);
+plot(Ab_sharp(:,kc));
+title('Sharp center pixel', 'FontSize', 24);
+xlabel('measurement i', 'FontSize', 22);
+ylabel('A e_j', 'FontSize', 22);
+set(gca, 'FontSize', 20);
+
+subplot(2,2,2);
+plot(Ab_sharp(:,kk));
+title('Sharp corner pixel', 'FontSize', 24);
+xlabel('measurement i', 'FontSize', 22);
+set(gca, 'FontSize', 20);
+
+subplot(2,2,3);
+plot(Ab_blur(:,kc));
+title('Blurry center pixel', 'FontSize', 24);
+xlabel('measurement i', 'FontSize', 22);
+ylabel('A e_j', 'FontSize', 22);
+set(gca, 'FontSize', 20);
+
+subplot(2,2,4);
+plot(Ab_blur(:,kk));
+title('Blurry corner pixel', 'FontSize', 24);
+xlabel('measurement i', 'FontSize', 22);
+set(gca, 'FontSize', 20);
+
+exportgraphics(gcf, 'bench.pdf', ...
+    'ContentType', 'vector');
+
 %a center pixel is seen by many more rays than a corner pixel, and increasing w widens every response so each pixel is seen by more, and more similar, measurements.
 % Make the y-axis limits match so sharp and blurry can be compared directly
 ax = findall(gcf, 'Type','axes');     % collect all four axes in the current figure
@@ -192,18 +195,27 @@ fprintf('Mean cos(theta_ik), i~=k:  sharp = %.4f,  blurry = %.4f\n', mc_sharp, m
 % TODO: note what only p = 64 reveals (small low-contrast features).
 % TODO (optional): repeat with 'brain'.
 %% C04: Shepp-Logan phantom at p = 16 and p = 64
-figure;                        % new figure, captured by publish
-subplot(1,2,1);          % left panel: bench size
-imagesc(make_phantom(16, 'shepp'));         % show the 16-by-16 phantom.    Removed Shepp - Bradley
-axis image; colormap gray; colorbar;    % square pixels, grayscale, intensity key
-title('Shepp-Logan, p = 16');
-subplot(1,2,2);                % right panel: clinical size
-imagesc(make_phantom(64, 'shepp'));        % show the 64-by-64 phantom
-axis image; colormap gray; colorbar;
-title('Shepp-Logan, p = 64');    %Works when the code is ran as a section (generates 2 graphs on matlab) - Bradley
+figure;
+subplot(1,2,1);
+imagesc(make_phantom(16, 'shepp'));
+axis image;
+colormap gray;
+cb = colorbar;
+cb.FontSize = 20;
+title('Shepp-Logan, p = 16', 'FontSize', 28);
+set(gca, 'FontSize', 22);
 
-title('Shepp-Logan, p = 64');
-sgtitle('Shepp-Logan Phantom at Two Resolutions', 'FontWeight', 'bold');
+subplot(1,2,2);
+imagesc(make_phantom(64, 'shepp'));
+axis image;
+colormap gray;
+cb = colorbar;
+cb.FontSize = 20;
+title('Shepp-Logan, p = 64', 'FontSize', 28);
+set(gca, 'FontSize', 22);
+
+exportgraphics(gcf, 'phantom.pdf', ...
+    'ContentType', 'vector');
 
 % At P=16, averaged into its neighbors (Figure 7) P=16 and P=64, # of pixels
 

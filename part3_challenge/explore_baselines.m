@@ -41,10 +41,12 @@ end
 figure;
 boxplot([rand_score, str_score, lin_score], ...
         'Labels', {'Random', 'Strongest (A*1)', 'Evenly spaced'});
-yline(0, '--', 'random baseline');         % J = 0 means no better than random
-ylabel('Score J (% error reduction vs. random)');
-title(sprintf('Baseline strategies over %d scanners, m = %d', numel(rand_score), m));
+yline(0, '--');         % J = 0 means no better than random
+set(gca, 'FontSize', 22);
+ylabel('Score J (% error reduction vs. random)', 'FontSize', 26);
 grid on;
+
+exportgraphics(gcf, 'design_baselines.pdf', 'ContentType', 'vector');
 
 % display mean cos values
 cos_means = [mean(rand_cos), mean(str_cos), mean(lin_cos)];
@@ -58,7 +60,7 @@ grid on;
 fprintf('Mean cos(theta):  random = %.4f,  strongest = %.4f,  evenly spaced = %.4f\n', cos_means);
 % mean cos values are significantly higher when the strongest rows of A are chosen, confirming that the reason that the strongest rows strategy performs poorly is because the strongest rays are overlapping signficantly
 %% Failure case
-%% Failure case
+
 %Rebuild the scanner where "strongest" did worst and redo its three selections
 [~, iw] = min(str_score);
 % position of the worst strongest score
@@ -105,7 +107,9 @@ title('Coverage: strongest');
 subplot(1,3,3); imagesc(cov_lin);  axis image off; clim([0 cmax]); colorbar;
 title('Coverage: evenly spaced');
 colormap gray;
-sgtitle(sprintf('Coverage maps A_K^T 1, seed %d, m = %d', seed_w, m));
+
+
+%sgtitle(sprintf('Coverage maps A_K^T 1, seed %d, m = %d', seed_w, m));
 
 %fraction of nearly unseen pixels
 thr = 0.1 * cmax;                             

@@ -29,8 +29,14 @@ for i = 1:numel(fs) % loop over fractions
     fprintf('%-6.2f %-8.0f %-10.4f\n', fs(i), nK(i), err(i));
 end
 figure; semilogy(nK, err, 'o-'); hold on; grid on;
-xline(n, '--r', '|K| = n');% mark where A_K goes from tall to wide
-xlabel('|K|'); ylabel('relative error'); title('E8: error vs |K| (M1)');
+ax = gca;
+ax.FontSize = 24;
+h = xline(n, '--r', '|K| = n'); % mark where A_K goes from tall to wide
+h.FontSize = 24;
+xlabel('|K|', 'FontSize', 32);
+ylabel('relative error', 'FontSize', 32);
+
+exportgraphics(gcf, 'dropout.pdf', 'ContentType', 'vector');
 
 %% Tall to wide
 % |K| = n = 4096 lies between f = 0.25 (|K| about 4608, tall) and f = 0.5 (about 3072, wide).
@@ -64,9 +70,11 @@ figure;   % recoverability maps, common scale
 for s = 1:2
     r = recoverability_map(A, Ks{s}, lam);
     subplot(1,2,s); imagesc(reshape(r,p,p)); axis image off; colormap gray;
-    clim([0 1]); colorbar; title(['Recoverability, ' nm{s}]);
+    clim([0 1]); cb = colorbar; cb.FontSize = 20;
+    title(['Recoverability, ' nm{s}], 'FontSize', 24);
 end
-sgtitle('E8: M1 vs M2' );
+
+exportgraphics(gcf, 'dropout_maps.pdf', 'ContentType', 'vector');
 
 % Overlaps A_K*A_K': a random subset of 400 surviving rows keeps the Gram matrix small
 ns = 400;

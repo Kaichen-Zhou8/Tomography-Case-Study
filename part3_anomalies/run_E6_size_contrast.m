@@ -83,6 +83,8 @@ for k = 1:2
     xlabel('contrast a'); ylabel('radius r (px)'); title(['CNR, ' tags{k}]);
 end
 
+exportgraphics(gcf, 'detectability.pdf', 'ContentType', 'vector');
+
 %% Interpretation
 % CR and sigma_bg do not depend on a (reconstruction is linear and noise is scaled by fixed
 % patient data), so CNR is proportional to a. A feature narrower than the PSF is spread over

@@ -52,14 +52,22 @@ fprintf('Best lambda (E3, sharp) = %g\n', lam_best);
 xh   = reg_recon(A, y1, lam_best);  % reconstruction at best lambda
 Rdel = reg_recon(A, A*delta, lam_best); % lesion's own image R*delta (exact data)
 figure;
-subplot(1,3,1); imagesc(X1);             
-axis image off; colormap gray; colorbar;
-title('Patient x_1');
-subplot(1,3,2); imagesc(reshape(xh,p,p));   
-axis image off; colorbar;
-title(sprintf('Reconstruction, \\lambda = %g', lam_best));
-subplot(1,3,3); imagesc(reshape(Rdel,p,p)); axis image off; colorbar;
-title('R\delta (lesion image)');
+ax1 = subplot(1,3,1); imagesc(X1);
+axis image off; colormap gray; cb1 = colorbar;
+title(ax1, 'Patient x_1', 'FontSize', 16);
+set(ax1, 'FontSize', 14); set(cb1, 'FontSize', 14);
+
+ax2 = subplot(1,3,2); imagesc(reshape(xh,p,p));
+axis image off; cb2 = colorbar;
+title(ax2, sprintf('Reconstruction, \\lambda = %g', lam_best), 'FontSize', 16);
+set(ax2, 'FontSize', 14); set(cb2, 'FontSize', 14);
+
+ax3 = subplot(1,3,3); imagesc(reshape(Rdel,p,p));
+axis image off; cb3 = colorbar;
+title(ax3, 'R\delta (lesion image)', 'FontSize', 16);
+set(ax3, 'FontSize', 14); set(cb3, 'FontSize', 14);
+
+exportgraphics(gcf, 'anomaly.pdf', 'ContentType', 'vector');
 
 %% Table over lambda
 lams  = [0.1 1 10 100 1000]; % set lams = 10 for a quick first test
