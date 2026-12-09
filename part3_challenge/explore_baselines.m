@@ -60,7 +60,6 @@ grid on;
 fprintf('Mean cos(theta):  random = %.4f,  strongest = %.4f,  evenly spaced = %.4f\n', cos_means);
 % mean cos values are significantly higher when the strongest rows of A are chosen, confirming that the reason that the strongest rows strategy performs poorly is because the strongest rays are overlapping signficantly
 %% Failure case
-
 %Rebuild the scanner where "strongest" did worst and redo its three selections
 [~, iw] = min(str_score);
 % position of the worst strongest score
