@@ -4,13 +4,31 @@ function test_part1_functions()
 %   PROVIDED DATA: Aref.A (last test), make_phantom (phantom stacking test)
 
 %% Test 1 - make_geometry on a tiny case (p = 2 or 3, q = 1 or 2)
-% TODO: compare P, m, side labels with values worked out by hand.
+p = 2;
+[P,Q,D] = make_geometry(p,1);
+
+% Pixel centers are stacked column-wise, with image y increasing upward.
+P_expected = [0.25 0.75; 0.25 0.25; 0.75 0.75; 0.75 0.25];
+assert(isequal(size(P),[p^2 2]) && norm(P-P_expected,'fro') < 1e-12, ...
+       'Pixel centers or their stacking order are incorrect');
+assert(size(Q,2) == 2 && isequal(size(D),size(Q)) && ...
+       all(isfinite(Q(:))) && all(isfinite(D(:))), ...
+       'Ray geometry has invalid dimensions or values');
+assert(~isempty(Q), 'Geometry must contain at least one ray');
+disp('Test 1 passed');
 
 %% Test 2 - make_forward on ONE measurement
-% TODO: pick one ray and one pixel with a hand-computed distance; check A_ij.
-% TODO: check tau clamping on a pixel beyond a segment end (closest point = endpoint).
-% TODO: check A_ij = 1 for a pixel center exactly on the ray.
+% A pixel center on the ray segment has zero distance and therefore weight 1.
+A = make_forward([0.5 0.5], [0 0.5], [1 0], 0.5);
+assert(abs(A(1,1)-1) < 1e-12, ...
+       'A pixel center on the ray should have weight 1');
 
+% These centers are both 0.5 units from the segment [0,1] x {0.5}.
+% The first is beyond the endpoint, so this also checks endpoint clamping.
+P_test = [1.5 0.5; 1 1];
+A = make_forward(P_test, [0 0.5], [1 0], 0.5);
+assert(abs(A(1,1)-A(1,2)) < 1e-12, ...
+       'Distance to a segment endpoint was not clamped correctly');
 %% Test 3 - measure
 rng(1);    % fixed seed so the published output is repeatable
 [Pb,Qb,Db,~] = make_geometry(16,12);   % bench geometry (m = 864, n = 256)
@@ -28,14 +46,12 @@ ratio = norm(v)/norm(y_exact);   % equals rms(v)/rms(Ax), both have m entries
 fprintf('rms(v)/rms(Ax) = %.4f (nu = %.4f)\n', ratio, nu);
 assert(abs(ratio - nu) < 0.2*nu, 'Noise level not close to nu');
 disp('Test 3 passed');
-
 %% Test 4 - reference matrix
-% TODO: bench, w = 0.8 px: norm(A - Aref.A, 'fro') < 1e-8 using load_reference_matrix.
+Aref = load_reference_matrix();
+assert(norm(Ab - Aref.A, 'fro') < 1e-8, ...
+       'Forward matrix does not match the reference matrix');
+disp('Test 4 passed');
 
-%% Test 5 - phantom stacking convention
-% TODO: X = get_phantom(16,'shepp'); reshape(X(:),16,16) equals X; check a known pixel index k = i + (j-1)p.
-
-%% Test 5 - phantom stacking convention
 %% Test 5 - phantom stacking convention
 % Goal: confirm x = X(:) matches k = i + (j-1)p, and reshape(x,p,p) recovers X.
 
