@@ -31,6 +31,7 @@ rm = cell(1,3);
 for s = 1:3
     rm{s} = recoverability_map(A, Ks{s}, lam); % diag(R_K), n-vector
 end
+
 figure;
 for s = 1:3
     subplot(1,3,s);
@@ -51,6 +52,7 @@ exportgraphics(gcf, 'recoverability.pdf', 'ContentType', 'vector');
 jn = 4  + (32-1)*p;  % near the missing (top) side
 jo = 61 + (32-1)*p;  % opposite (bottom) side
 pl = {'near top (missing)','opposite (bottom)'};
+
 figure;
 for s = 2:3  % M2 on the top row, M3 on the bottom row
     AK = A(Ks{s},:);
@@ -69,6 +71,7 @@ for s = 2:3  % M2 on the top row, M3 on the bottom row
 end
 
 exportgraphics(gcf, 'missing_psf.pdf', 'ContentType', 'vector');
+
 %% Anomaly placement in M2 (lambda = 10)
 lam2 = 10;  r = 3;  a = 0.1;
 v0    = mode(round(X0(X0 > 0),3)); % same stand-in brain mask as E5/E6
@@ -84,6 +87,7 @@ targets = [0.5 0.8; 0.5 0.5; 0.5 0.2];  % near blocked (top), middle, opposite (
 labels  = {'near blocked','middle','opposite'};
 AK2 = A(K2,:);
 fprintf('\nM2, lambda = %g\n%-14s %-16s %-8s %-8s\n', lam2, 'location', 'center', 'CR', 'CNR');
+
 figure;
 for t = 1:3   % loop over three placements
     [~,q] = min((xc-targets(t,1)).^2 + (yc-targets(t,2)).^2);
@@ -104,6 +108,7 @@ for t = 1:3   % loop over three placements
 end
 
 exportgraphics(gcf, 'blocked_anomalies.pdf', 'ContentType', 'vector');
+
 
 %% Explanation notes
 % A_K lacks every row whose endpoint is on the top side. Pixels near the top were seen mostly by

@@ -28,6 +28,7 @@ for i = 1:numel(fs) % loop over fractions
     nK(i) = mean(ks);  err(i) = mean(e);
     fprintf('%-6.2f %-8.0f %-10.4f\n', fs(i), nK(i), err(i));
 end
+
 figure; semilogy(nK, err, 'o-'); hold on; grid on;
 ax = gca;
 ax.FontSize = 24;
@@ -37,6 +38,7 @@ xlabel('|K|', 'FontSize', 32);
 ylabel('relative error', 'FontSize', 32);
 
 exportgraphics(gcf, 'dropout.pdf', 'ContentType', 'vector');
+
 
 %% Tall to wide
 % |K| = n = 4096 lies between f = 0.25 (|K| about 4608, tall) and f = 0.5 (about 3072, wide).
@@ -49,6 +51,7 @@ for i = 1:numel(fx)
     ex(i) = norm(reg_recon(AK,y,lam) - x0)/norm(x0);  kx(i) = numel(K);
     fprintf('f = %.2f  |K| = %d  rel. error = %.4f\n', fx(i), kx(i), ex(i));
 end
+
 figure; semilogy([nK kx], [err ex], 'o'); hold on; grid on;
 xline(n, '--r', '|K| = n');
 xlabel('|K|'); ylabel('relative error'); title('E8: error near |K| = n');
@@ -78,6 +81,7 @@ exportgraphics(gcf, 'dropout_maps.pdf', 'ContentType', 'vector');
 
 % Overlaps A_K*A_K': a random subset of 400 surviving rows keeps the Gram matrix small
 ns = 400;
+
 figure;
 for s = 1:2
     idx = sort(Ks{s}(randperm(numel(Ks{s}), ns)));

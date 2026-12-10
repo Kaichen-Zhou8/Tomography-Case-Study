@@ -49,6 +49,19 @@ for k = 1:2  % loop over sharp / blurry
 end
 
 %% Result table
+
+disp('Sharp CNR:');
+disp(CNR(:,:,1));
+
+disp('Blurry CNR:');
+disp(CNR(:,:,2));
+
+disp('Contrast recovery:');
+disp(CRt);
+
+disp('Background noise:');
+disp(SGt);
+
 for k = 1:2
     fprintf('\n%s (w = %.2f px), lambda = %g\n', tags{k}, widths(k), lam);
     fprintf('CR by r:       %s\n', mat2str(CRt(:,k)',3));
@@ -79,8 +92,11 @@ end
 figure;      % CNR grids as images
 for k = 1:2
     subplot(1,2,k); imagesc(CNR(:,:,k)); colorbar; axis image;
-    set(gca,'XTick',1:3,'XTickLabel',contrs,'YTick',1:4,'YTickLabel',radii);
-    xlabel('contrast a'); ylabel('radius r (px)'); title(['CNR, ' tags{k}]);
+    set(gca,'XTick',1:3,'XTickLabel',contrs,'YTick',1:4,'YTickLabel',radii, ...
+        'FontSize',18);
+    xlabel('contrast a','FontSize',20);
+    ylabel('radius r (px)','FontSize',20);
+    title(['CNR, ' tags{k}],'FontSize',22);
 end
 
 exportgraphics(gcf, 'detectability.pdf', 'ContentType', 'vector');

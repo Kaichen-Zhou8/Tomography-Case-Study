@@ -58,15 +58,16 @@ for a = 1:3
         ylim(ax,[yStart yStart+span]);
 
         title(ax,sprintf('%s, \\lambda = %g', names{b}, lams(a)), ...
-            'FontSize',13);
+            'FontSize',16);
         cb = colorbar(ax);
-        cb.FontSize = 11;
+        cb.FontSize = 14;
 
         ax.Position = [0.04+(b-1)*0.32, 0.04+(3-a)*0.32, 0.27, 0.27];
     end
 end
     
 exportgraphics(gcf, 'psf_atlas.pdf', 'ContentType', 'vector');
+
 %% Table
 fprintf('%-8s %-10s %-12s %-12s\n','lambda','position','peak R_jj','rho (px)');
 for a = 1:3

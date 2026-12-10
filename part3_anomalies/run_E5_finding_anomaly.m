@@ -35,6 +35,7 @@ delta = x1 - X0(:);  % anomaly vector (a on the disk)
 bgmask = brain & (delta == 0);   % brain tissue outside the lesion
 
 % Check the mask and lesion position
+
 figure;
 subplot(1,2,1); imagesc(reshape(brain,p,p)); axis image off; colormap gray; title('brain mask');
 subplot(1,2,2); imagesc(X1);                 axis image off; colormap gray; title('x_1 (with lesion)');
@@ -51,6 +52,7 @@ fprintf('Best lambda (E3, sharp) = %g\n', lam_best);
 [y1,~] = measure(A, x1, nu);   % noisy patient data y1 = A x1 + v
 xh   = reg_recon(A, y1, lam_best);  % reconstruction at best lambda
 Rdel = reg_recon(A, A*delta, lam_best); % lesion's own image R*delta (exact data)
+
 figure;
 ax1 = subplot(1,3,1); imagesc(X1);
 axis image off; colormap gray; cb1 = colorbar;
@@ -68,6 +70,7 @@ title(ax3, 'R\delta (lesion image)', 'FontSize', 16);
 set(ax3, 'FontSize', 14); set(cb3, 'FontSize', 14);
 
 exportgraphics(gcf, 'anomaly.pdf', 'ContentType', 'vector');
+
 
 %% Table over lambda
 lams  = [0.1 1 10 100 1000]; % set lams = 10 for a quick first test

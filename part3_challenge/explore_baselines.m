@@ -41,7 +41,7 @@ end
 figure;
 boxplot([rand_score, str_score, lin_score], ...
         'Labels', {'Random', 'Strongest (A*1)', 'Evenly spaced'});
-yline(0, '--');         % J = 0 means no better than random
+yline(0, '--', 'LineWidth', 3); % J = 0 means no better than random
 set(gca, 'FontSize', 22);
 ylabel('Score J (% error reduction vs. random)', 'FontSize', 26);
 grid on;
@@ -88,9 +88,11 @@ for k = 1:8
     imagesc(reshape(A(show(k),:), p, p));
     % row of A as a p-by-p image
     axis image off; colormap gray; clim([0 1]);
-    title(sprintf('row %d', show(k)));
+    title(sprintf('row %d', show(k)), 'FontSize', 22);
 end
-sgtitle('Sensitivity maps chosen by "strongest" (largest row sums)');
+%sgtitle('Sensitivity maps chosen by "strongest" (largest row sums)');
+
+exportgraphics(gcf, 'failed_strategy.pdf', 'ContentType', 'vector');
 
 % Coverage maps A_K' * 1 for the three selections, common color scale
 cov_rand = reshape(A(rand_S_ind,:)' * ones(m,1), p, p);

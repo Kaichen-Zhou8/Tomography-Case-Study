@@ -1,4 +1,3 @@
-
 %% Setup
 clear; clc; close all;
 run(fullfile(fileparts(mfilename('fullpath')), '..', 'setup_project.m'));
@@ -58,10 +57,13 @@ for k=1:6
     imagesc(coverage_maps{k});
     axis image off;
     clim([0 coverage_max]);
-    title(coverage_titles{k});
-    colorbar;
+    title(coverage_titles{k}, 'FontSize', 13);
+    cb = colorbar;
+    cb.FontSize = 14;
 end
 colormap gray;
+
+exportgraphics(gcf, 'strategy_compare.pdf', 'ContentType', 'vector');
 %% Runtime Check
 runtime_seeds=100:149;
 runtime_seconds=zeros(size(runtime_seeds));
@@ -141,11 +143,15 @@ function plot_score_comparison(scores,m)
     figure;
     boxplot([scores.rand_score, scores.str_score, scores.lin_score,scores.gs_score], ...
             'Labels', {'Random', 'Strongest (A*1)', 'Evenly spaced', 'Gram Schmidt'});
-    yline(0, '--', 'random baseline');         % J = 0 means no better than random
-    ylabel('Score J (% error reduction vs. random)');
-    title(sprintf('Baseline and Gram Schmidt strategies over %d scanners, m = %d', ...
-        numel(scores.rand_score), m));
+    ax = gca;
+    ax.FontSize = 20;
+    yline(0, '--', 'LineWidth', 2);         % J = 0 means no better than random
+    ylabel('Score J (% error reduction vs. random)', 'FontSize', 20);
+   
+    % title(sprintf('Baseline and Gram Schmidt strategies over %d scanners, m = %d', ...
+        %numel(scores.rand_score), m), 'FontSize', 28);
     grid on;
+    exportgraphics(gcf, 'design_baselines.pdf', 'ContentType', 'vector');
 end
 function cosine_bars(cosines,m)
     cos_means = [mean(cosines.rand_cos), mean(cosines.str_cos), mean(cosines.lin_cos),mean(cosines.gs_cos)];

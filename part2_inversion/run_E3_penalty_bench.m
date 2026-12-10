@@ -32,18 +32,18 @@ for k = 1:2    % loop over sharp / blurry
         err(i)   = mean(e);  noise(i) = mean(nz);  resid(i) = mean(rs);
         blur(i)  = norm(reg_recon(A,y0,lams(i)) - x)/norm(x);   % blur part, exact data
     end
-%{
+
     figure;     % log-axis plot of relative error
     loglog(lams, err, 'o-'); grid on;
     xlabel('\lambda'); ylabel('relative error');
     title(['E3 U-curve, ' tags{k}]);
-%}
+
 %% Three reconstructions
 
     [~,ib] = min(err);  % lambda that minimizes the true error
     sel = [1, ib, nL];  % too small / about right / too large
     [y,~] = measure(A,x,nu);  % one noisy data set for the images
-
+%{
     if k == 1
         figure;
         tiledlayout(2,3,'TileSpacing','compact','Padding','compact');
@@ -61,19 +61,20 @@ for k = 1:2    % loop over sharp / blurry
     if k == 2
         exportgraphics(gcf, 'recon_e3.pdf', 'ContentType', 'vector');
     end
+%}
 
     
     
 
 
 %% Blur-noise split (use linearity)
-%{
+
     figure;
     loglog(lams, blur, 'o-', lams, noise, 's-'); grid on;
     legend('blur ||A_\lambda^\dagger y_0 - x||','noise ||A_\lambda^\dagger v||','Location','best');
     xlabel('\lambda'); ylabel('relative size');
     title(['Blur / noise split, ' tags{k}]);
-%}
+
 %% Choosing lambda without knowing x
     vnorm = nu*norm(y0);  % expected ||v|| (rms(v) = nu*rms(y0), m entries)
     idisc = find(resid <= vnorm, 1, 'last');  % largest lambda with residual <= ||v||
@@ -135,7 +136,7 @@ for k = 1:2    % loop over sharp / blurry
         xlabel('\lambda'); ylabel('relative size');
         title(['Clinical blur / noise split, ' tags{k}]);
     %}
-    %{
+  
     if k == 1
         figure;
         tiledlayout(1,2);
@@ -156,7 +157,12 @@ for k = 1:2    % loop over sharp / blurry
         title(axClinical, 'Clinical', 'FontSize', 26);
     end
 
-    semilogx(axBench, lams, err, 'o-', 'DisplayName', tags{k});
+    if strcmp(tags{k}, 'sharp')
+        lineColor = [0 0.4470 0.7410];
+    else
+        lineColor = [0.8500 0.3250 0.0980];
+    end
+    semilogx(axBench, lams, err, 'o-', 'Color', lineColor, 'DisplayName', tags{k});
     xlim(axBench, [1e-3 1e3]);
     legend(axBench, 'Location', 'best', 'FontSize', 20);
     
@@ -185,8 +191,13 @@ for k = 1:2    % loop over sharp / blurry
                 errClinical(ic) = mean(eClinical);
             end
 
+            if strcmp(tagsClinical{kc}, 'sharp')
+                lineColor = [0 0.4470 0.7410];
+            else
+                lineColor = [0.8500 0.3250 0.0980];
+            end
             semilogx(axClinical,lamsClinical,errClinical,'o-', ...
-                'DisplayName',tagsClinical{kc});
+                'Color',lineColor,'DisplayName',tagsClinical{kc});
         end
         set(axClinical, 'XTick', lamsClinical, ...
             'XTickLabel', arrayfun(@(e) sprintf('10^{%d}', e), -3:3, 'UniformOutput', false));
@@ -196,10 +207,10 @@ for k = 1:2    % loop over sharp / blurry
 
     exportgraphics(gcf, 'regularization.pdf', ...
         'ContentType', 'vector');
-    %}
+  
 
     %%
-  %{
+  
     figure;
     t = tiledlayout(2,2);
     labels = {'bench -- sharp', 'bench -- blurry', ...
@@ -245,27 +256,25 @@ for k = 1:2    % loop over sharp / blurry
 
         loglog(ax,lams,blurPlot,'o-',lams,noisePlot,'s-');
         grid(ax,'on');
-        grid(ax,'on');
 
         ax.XMinorGrid = 'off';
         ax.YMinorGrid = 'off';
         ax.XMinorTick = 'off';
         ax.YMinorTick = 'off';
 
-        title(ax,labels{i},'FontSize',36,'FontWeight','bold');
-        xlabel(ax,'\lambda', 'FontSize', 30);
-        ylabel(ax,'relative error norm', 'FontSize', 30);
+        title(ax,labels{i},'FontSize',48,'FontWeight','bold');
+        xlabel(ax,'\lambda','FontSize',25);
+        ylabel(ax,'relative error norm','FontSize',25);
         lgd = legend(ax,'blur','noise','Location','best');
-        lgd.FontSize = 20;
+        lgd.FontSize = 25;
     end
 
     if isfinite(yMin) && yMax > yMin
-        set(axesPlot,'YLim',[yMin yMax], 'FontSize', 15);
+        set(axesPlot,'YLim',[yMin yMax],'FontSize',15);
     end
-
 
     exportgraphics(gcf, 'blurnoise.pdf', ...
         'ContentType', 'vector');
-    %}
+  
 
 end

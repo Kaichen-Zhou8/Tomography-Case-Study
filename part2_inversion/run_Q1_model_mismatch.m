@@ -40,17 +40,37 @@ figure;
 for k = 1:2
     subplot(1,2,k);
     loglog(lams, errM(:,k), 'o-', lams, errX(:,k), 's-'); grid on;
-    legend('matched','mismatched (true w +30%)','Location','best');
-    xlabel('\lambda'); ylabel('relative error'); title(tags{k});
+    legend('matched','mismatched (true w +30%)','Location','best','FontSize',11);
+    xlabel('\lambda','FontSize',12); ylabel('relative error','FontSize',12);
+    title(tags{k},'FontSize',12);
 end
 
 %% Reconstructions at each case's best lambda (look for artifacts)
 figure;
+tiledlayout(2,3,'TileSpacing','compact','Padding','compact');
+recons = cell(1,4);
 for k = 1:2
     Am = make_forward(P,Q,D,widths(k)/p);
-    At = make_forward(P,Q,D,1.3*widths(k)/p); %%%30% the width increase, thats the whole point of the disccusion part, width is 30% greater, and we can see the results show it when you run the figure and generate the graph
+    At = make_forward(P,Q,D,1.3*widths(k)/p);
     [yM,~] = measure(Am,x,nu);  [yX,~] = measure(At,x,nu);
-    subplot(2,3,(k-1)*3+1); imagesc(reshape(x,p,p)); axis image off; colormap gray; title(['truth, ' tags{k}]);
-    subplot(2,3,(k-1)*3+2); imagesc(reshape(reg_recon(Am,yM,bestM(k)),p,p)); axis image off; title('matched');
-    subplot(2,3,(k-1)*3+3); imagesc(reshape(reg_recon(Am,yX,bestX(k)),p,p)); axis image off; title('mismatched');
+    recons{2*k-1} = reshape(reg_recon(Am,yM,bestM(k)),p,p);
+    recons{2*k} = reshape(reg_recon(Am,yX,bestX(k)),p,p);
 end
+clim = [min([x; cellfun(@(a) min(a(:)),recons(:))]), ...
+        max([x; cellfun(@(a) max(a(:)),recons(:))])];
+
+for k = 1:2
+    nexttile((k-1)*3+1);
+    imagesc(reshape(x,p,p)); axis image off; colormap gray; caxis(clim);
+    title(['truth, ' tags{k}],'FontSize',18); cb = colorbar; cb.FontSize = 14;
+
+    nexttile((k-1)*3+2);
+    imagesc(recons{2*k-1}); axis image off; caxis(clim);
+    title('matched','FontSize',18); cb = colorbar; cb.FontSize = 14;
+
+    nexttile((k-1)*3+3);
+    imagesc(recons{2*k}); axis image off; caxis(clim);
+    title('mismatched','FontSize',18); cb = colorbar; cb.FontSize = 14;
+end
+
+exportgraphics(gcf, 'model_mismatch.pdf', 'ContentType', 'vector');
