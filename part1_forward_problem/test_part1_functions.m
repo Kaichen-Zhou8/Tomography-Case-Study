@@ -1,7 +1,4 @@
 function test_part1_functions()
-% TEST_PART1_FUNCTIONS  Hand-checkable tests for C01-C03 plus the reference-matrix check.
-%   Output goes in the published results.
-%   PROVIDED DATA: Aref.A (last test), make_phantom (phantom stacking test)
 
 %% Test 1 - make_geometry on a tiny case (p = 2 or 3, q = 1 or 2)
 p = 2;
@@ -76,5 +73,5 @@ assert(abs(P(k,1) - (j-0.5)/p) < 1e-12, ...  % x-coordinate of center: (j - 1/2)
 assert(abs(P(k,2) - (1-(i-0.5)/p)) < 1e-12, ... % y-coordinate of center: 1 - (i - 1/2)/p
        'P y-coordinate mismatch');
 
-disp('Test 5 passed: stacking convention verified');   % all checks passed
+disp('Test 2 passed: stacking convention verified');   % all checks passed
 end
