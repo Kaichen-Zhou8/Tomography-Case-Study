@@ -1,17 +1,7 @@
 function test_part1_functions()
-% TEST_PART1_FUNCTIONS  Hand-checkable tests for C01-C03 plus the reference-matrix check.
-%   Output goes in the published results.
-%   PROVIDED DATA: Aref.A (last test), make_phantom (phantom stacking test)
 
-%% Test 1 - make_geometry on a tiny case (p = 2 or 3, q = 1 or 2)
-% TODO: compare P, m, side labels with values worked out by hand.
 
-%% Test 2 - make_forward on ONE measurement
-% TODO: pick one ray and one pixel with a hand-computed distance; check A_ij.
-% TODO: check tau clamping on a pixel beyond a segment end (closest point = endpoint).
-% TODO: check A_ij = 1 for a pixel center exactly on the ray.
-
-%% Test 3 - measure
+%% Test 1 - measure
 rng(1);    % fixed seed so the published output is repeatable
 [Pb,Qb,Db,~] = make_geometry(16,12);   % bench geometry (m = 864, n = 256)
 Ab = make_forward(Pb, Qb, Db, 0.8/16); % bench scanner, w = 0.8 px in unit-square units
@@ -27,17 +17,9 @@ nu = 0.01;  % 1% relative noise
 ratio = norm(v)/norm(y_exact);   % equals rms(v)/rms(Ax), both have m entries
 fprintf('rms(v)/rms(Ax) = %.4f (nu = %.4f)\n', ratio, nu);
 assert(abs(ratio - nu) < 0.2*nu, 'Noise level not close to nu');
-disp('Test 3 passed');
+disp('Test 1 passed');
 
-%% Test 4 - reference matrix
-% TODO: bench, w = 0.8 px: norm(A - Aref.A, 'fro') < 1e-8 using load_reference_matrix.
-
-%% Test 5 - phantom stacking convention
-% TODO: X = get_phantom(16,'shepp'); reshape(X(:),16,16) equals X; check a known pixel index k = i + (j-1)p.
-
-%% Test 5 - phantom stacking convention
-%% Test 5 - phantom stacking convention
-% Goal: confirm x = X(:) matches k = i + (j-1)p, and reshape(x,p,p) recovers X.
+%% Test 2 - phantom stacking convention
 
 p = 16;   % bench image size #1 from task sheet 16 c04, tests confirmed to work for p = 16 and p =64
 X = make_phantom(p);  % p-by-p phantom image (make_phantom only takes 1 arguement, so i had to remove shepp,- Bradley)
@@ -60,5 +42,5 @@ assert(abs(P(k,1) - (j-0.5)/p) < 1e-12, ...  % x-coordinate of center: (j - 1/2)
 assert(abs(P(k,2) - (1-(i-0.5)/p)) < 1e-12, ... % y-coordinate of center: 1 - (i - 1/2)/p
        'P y-coordinate mismatch');
 
-disp('Test 5 passed: stacking convention verified');   % all checks passed
+disp('Test 2 passed: stacking convention verified');   % all checks passed
 end
