@@ -2,11 +2,11 @@
 
 clear; clc;
 setup_project;
-rng(1);    % repeatable published output
+rng(1);   
 
 %% Setup
 p = 64;  nu = 0.01;  r = 3;  a = 0.1;  % lesion: radius 3 px, contrast 0.1
-X0 = make_phantom(p);   % healthy phantom (make_phantom takes only p)
+X0 = make_phantom(p);  
 
 % Brain region from the phantom's own values: most common nonzero level = brain interior
 vals  = X0(X0 > 0);
@@ -22,9 +22,9 @@ fits = (cnt == sum(kern(:)));  % disk entirely inside brain
 [ii,jj] = find(fits);
 assert(~isempty(ii), 'No valid lesion center: raise the 0.02 tolerance (try 0.05)');
 
-% Pick the valid center nearest a target location (state this rule in the report)
-target = [0.62 0.50]; % desired (x,y) in the unit square
-xc = (jj - 0.5)/p;  yc = 1 - (ii - 0.5)/p; % pixel centers, same convention as make_geometry
+
+target = [0.62 0.50]; % (x,y) cords
+xc = (jj - 0.5)/p;  yc = 1 - (ii - 0.5)/p; % pixel centers, similar to make_geometry
 [~,k] = min((xc - target(1)).^2 + (yc - target(2)).^2);
 c = [xc(k) yc(k)];
 fprintf('Brain level v0 = %.3f, lesion center c = [%.3f %.3f]\n', v0, c);
@@ -85,8 +85,6 @@ end
 %% Prediction check
 [~,iC] = max(CNv);
 fprintf('CNR is maximized at lambda = %g; error-minimizing lambda (E3) = %g\n', lams(iC), lam_best);
-% CNR counts noise sigmas of the peak only: it says
-% nothing about the lesion's shape, size or position, how blurred it is, or whether noise
-% or a real structure could be mistaken for it. A high CNR can still be a blurred, shrunken picture.
+
 
 save(fullfile(fileparts(mfilename('fullpath')),'E5_results.mat'),'lams','CRv','SGv','CNv','c','lam_best');

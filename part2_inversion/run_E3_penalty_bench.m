@@ -3,12 +3,12 @@
 
 
 clear; clc;
-setup_project;  % project folders on the path
-rng(1);    % repeatable published output
+setup_project;  
+rng(1);    
 
 %% Sweep
 p  = 16;  nu = 0.01;    % bench size, 1% noise
-x  = make_phantom(p);  x = x(:);    % your make_phantom takes only p
+x  = make_phantom(p);  x = x(:);   
 [P,Q,D,~] = make_geometry(16,12);   % bench geometry (m = 864)
 lams   = 10.^(-3:3);    % 1e-3 ... 1e3, decades
 nL     = numel(lams);
@@ -18,11 +18,11 @@ nd = 5;     % noise draws per lambda
 
 for k = 1:2    % loop over sharp / blurry
     A  = make_forward(P,Q,D,widths(k)/p);
-    y0 = A*x;    % exact data
+    y0 = A*x;  % exact data
     err = zeros(nL,1); blur = zeros(nL,1); noise = zeros(nL,1); resid = zeros(nL,1);
-    for i = 1:nL    % loop over lambda values
+    for i = 1:nL   
         e = zeros(nd,1); nz = zeros(nd,1); rs = zeros(nd,1);
-        for d = 1:nd    % loop over noise draws
+        for d = 1:nd   
             [y,v] = measure(A,x,nu);
             xh    = reg_recon(A,y,lams(i));
             e(d)  = norm(xh - x)/norm(x);  % total relative error

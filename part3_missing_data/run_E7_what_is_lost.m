@@ -1,10 +1,9 @@
-% RUN_E7_WHAT_IS_LOST  Experiment E7 - blocked side (M2) and one-sided access (M3).   Task: C20
-% PROVIDED DATA: make_phantom for the error numbers; maps and PSFs need only A
+%
 
 
 clear; clc;
 setup_project;
-rng(1);  % repeatable published output
+rng(1); 
 
 %% Setup
 p = 64;  nu = 0.01;  lam = 1;     % clinical, sharp w, lambda = 1
@@ -91,7 +90,7 @@ fprintf('\nM2, lambda = %g\n%-14s %-16s %-8s %-8s\n', lam2, 'location', 'center'
 figure;
 for t = 1:3   % loop over three placements
     [~,q] = min((xc-targets(t,1)).^2 + (yc-targets(t,2)).^2);
-    c = [xc(q) yc(q)];  % legal center nearest the target
+    c = [xc(q) yc(q)];  
     delta = reshape(add_anomaly(zeros(p), c, r, a), [], 1);
     bg    = brain & (delta == 0);
     y1ref = AK2*(x0 + delta); % noise reference = patient data, surviving rows
@@ -114,5 +113,5 @@ exportgraphics(gcf, 'blocked_anomalies.pdf', 'ContentType', 'vector');
 % A_K lacks every row whose endpoint is on the top side. Pixels near the top were seen mostly by
 % those rays, so with them gone nothing constrains those pixels: diag(R_K) is small there, PSFs
 % there are weak and smeared, and a lesion placed there has low CR and CNR. Pixels on the
-% opposite side are still crossed by many surviving rays. M3 keeps only |K| = q^2 rows (left-bottom
-% pairs), so most of the image is poorly constrained except near the left and bottom corner region.
+% opposite side are still crossed by many surviving rays. M3 keeps only |K| = q^2 rows left-bottom
+% pairs, so most of the image is poorly constrained except near the left and bottom corner region.

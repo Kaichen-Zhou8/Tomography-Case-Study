@@ -50,7 +50,7 @@ assert(norm(Ab - Aref.A, 'fro') < 1e-8, ...
 disp('Test 4 passed');
 
 %% Test 5 - phantom stacking convention
-% Goal: confirm x = X(:) matches k = i + (j-1)p, and reshape(x,p,p) recovers X.
+
 
 p = 16;   % bench image size #1 from task sheet 16 c04, tests confirmed to work for p = 16 and p =64
 X = make_phantom(p);  % p-by-p phantom image (make_phantom only takes 1 arguement, so i had to remove shepp,- Bradley)

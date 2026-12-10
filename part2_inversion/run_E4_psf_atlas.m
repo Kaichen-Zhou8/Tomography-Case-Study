@@ -1,10 +1,9 @@
-% RUN_E4_PSF_ATLAS  Experiment E4 - point-spread functions (clinical, sharp w).   Task: C14
-% PROVIDED DATA: none needed
+
 
 %%PSF = Point spread function
 %%RHO = the rms spread of the point spread function
 clear; clc;
-setup_project;  % project folders on the path
+setup_project; 
 
 %% Setup
 p = 64;    % clinical image size
@@ -19,13 +18,13 @@ pix   = [32 + (32-1)*p, ...    % center (i=32, j=32)
           1 + (1-1)*p];         % corner (i=1, j=1), top-left
 names = {'center','mid-edge','corner'};
 
-peak = zeros(3,3);   % rows = lambda, cols = position
+peak = zeros(3,3); % rows = lambda, cols = position
 rho  = zeros(3,3);
-PSF  = cell(3,3);   % store PSFs for plotting
+PSF  = cell(3,3);  % store PSFs for plotting
 
 %% PSF images
-for a = 1:3  % loop over lambdas (not pixels)
-    for b = 1:3  % loop over the three positions
+for a = 1:3 
+    for b = 1:3  
         j = pix(b);
         PSF{a,b} = full(reg_recon(A, A(:,j), lams(a)));   % full(): cellfun and imagesc need dense vectors
 

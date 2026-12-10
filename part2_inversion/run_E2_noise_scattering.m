@@ -1,15 +1,13 @@
-% RUN_E2_NOISE_SCATTERING  Experiment E2 - noise vs. scattering (bench).   Task: C11
+
 % PROVIDED DATA: make_phantom (through utils/get_phantom)
-% PREDICTION LOG: write R04 BEFORE running.
-%   Prediction: (write your 1-2 sentences here before running)
 
 clear; clc;
-setup_project;    % project folders on the path (run from top-level folder)
-rng(1);   % repeatable published output
+setup_project;  
+rng(1); 
 
 %% Setup
 p  = 16;  % bench image size
-x  = make_phantom(p);  x = x(:); % your make_phantom takes only p
+x  = make_phantom(p);  x = x(:); 
 [P,Q,D,~] = make_geometry(16,12);   % bench geometry
 m  = size(Q,1);   % 864 measurements
 
@@ -24,12 +22,12 @@ fprintf('%-8s %-7s %-12s %-12s %-14s %-12s\n', ...
 for k = 1:2   % loop over widths
     A  = make_forward(P,Q,D,widths(k)/p); % w in unit-square units
     Ap = pinv(A);   % exact A-dagger (bench only)
-    nrmAp = norm(Ap,'fro');  % Frobenius norm of A-dagger
+    nrmAp = norm(Ap,'fro');  
     for t = 1:numel(nus)   % loop over noise levels
         nu   = nus(t);
-        err  = zeros(ndraw,1);  % relative error per draw
-        pred = zeros(ndraw,1);    % rule-of-thumb prediction per draw
-        for d = 1:ndraw   % loop over noise draws
+        err  = zeros(ndraw,1); % relative error per draw
+        pred = zeros(ndraw,1);  %prediction
+        for d = 1:ndraw   
             [y,v]   = measure(A,x,nu);
             xhat    = Ap*y;
             err(d)  = norm(xhat - x)/norm(x);  % relative error
@@ -66,7 +64,3 @@ fprintf('Failed recon: relative error = %.3e\n', norm(xhat - x)/norm(x));
 exportgraphics(gcf, 'noise_recon.pdf', ...
     'ContentType', 'vector');
 
-%% Interpretation notes
-% Why the rule holds: xhat - x = A_dagger*v, and each entry is an inner product of a row
-% of A_dagger with v. For roughly random v with rms sigma, each entry has size about
-% sigma*||row||, so the whole error has norm about sigma*||A_dagger||_F.

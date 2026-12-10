@@ -1,8 +1,8 @@
 function test_part3_anomaly_tools()
-% TEST_PART3_ANOMALY_TOOLS  Tests for C15 and C16.   PROVIDED DATA: none needed
+
 %% add_anomaly
 % TODO: pixel count close to pi*r^2; tiny r gives exactly one pixel; contrast equals a on the disk.
-p  = 64;  X0 = zeros(p);                         % blank image makes the disk easy to see
+p  = 64;  X0 = zeros(p);                    
 a  = 0.1;
 
 % (a) pixel count is about pi*r^2
@@ -38,6 +38,5 @@ fprintf('CR = %.6f, R_jj = %.6f, max(R(:,j)) = %.6f\n', CR, R(j,j), max(R(:,j)))
 assert(abs(CR - R(j,j)) < 1e-8, 'C16: CR should equal R_jj');
 disp('C16 test passed');
 %% detectability
-% TODO: one-pixel anomaly at pixel j: CR equals R_jj (from the explicit R on bench).
-% TODO: doubling a leaves CR and sig unchanged and doubles CNR.
+
 end

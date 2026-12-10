@@ -1,11 +1,8 @@
-% RUN_E6_SIZE_CONTRAST  Experiment E6 - how small, how subtle.   Task: C18
-% PROVIDED DATA: make_phantom (through utils/get_phantom) for the background mask
-% PREDICTION LOG: write R06 BEFORE running.
-%   Prediction: (write your 1-2 sentences here before running)
+
 
 clear; clc;
 setup_project;
-rng(1);   % repeatable published output
+rng(1); 
 
 %% Setup
 p = 64;  nu = 0.01;  lam = 10;   % clinical size, 1% noise, lambda = 10
@@ -42,7 +39,7 @@ for k = 1:2  % loop over sharp / blurry
 
         delta1 = reshape(add_anomaly(zeros(p), c, r, 1), [], 1);  % unit-contrast lesion
         bg     = brain & (delta1 == 0);  % brain tissue outside the lesion
-        y1ref  = A*(X0(:) + 0.1*delta1);  % fixed noise reference (patient with a = 0.1)
+        y1ref  = A*(X0(:) + 0.1*delta1); % fixed noise reference (patient with a = 0.1)
         [CRt(i,k), SGt(i,k), ~] = detectability(A, lam, delta1, nu, bg, y1ref);
         CNR(i,:,k) = contrs * CRt(i,k) / SGt(i,k);
     end

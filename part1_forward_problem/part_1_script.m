@@ -1,6 +1,4 @@
-% RUN_PART1_READING_A  Part I results script (publish this).
-% Tasks: C04, C05, C06     Report: Section B.3 deliverables
-% PROVIDED DATA: make_phantom for section 5; everything else needs only A.
+
 clear; clc; close all;
 run(fullfile(fileparts(mfilename('fullpath')), '..', 'setup_project.m'));
 %% Part I - Setup
@@ -25,7 +23,7 @@ plot_geometry(clinical, 1:10); % plot first 10 measurements of clinical geometry
 p = clinical.p;
 P = clinical.P; Q = clinical.Q; D = clinical.D;
 m = size(Q,1);
-%Build A for both of the widths, dividing by p
+%Building A for both of the widths, dividing by p
 A_sharp = make_forward(P, Q, D, 0.75/p); %%Line Thickness
 A_blurry = make_forward(P, Q, D, 3.00/p);%%Thicker LINE
 
@@ -86,9 +84,7 @@ drawnow
 
 exportgraphics(gcf, 'sensitivity.pdf', ...
     'ContentType', 'vector');
-% TODO: for sharp and blurry w, show four rows each as p-by-p images:
-%       a short ray near a corner and a long ray through the center (+2 more of your choice).
-% TODO: use a common color scale when comparing sharp vs blurry.
+
 
 %% 2. Clinical coverage map (A' * 1)  [C05]
 % TODO: image of the coverage map for sharp and blurry.
@@ -99,12 +95,12 @@ cmax = max([cov_sharp(:); cov_blurry(:)]);      % one shared upper color limit
 
 figure;
 subplot(1,2,1);
-imagesc(cov_sharp);    % coverage image, sharp
+imagesc(cov_sharp);  % coverage image, sharp
 axis image off; colormap gray; clim([0 cmax]);   % shared scale for fair comparison
 title('Coverage, sharp', 'FontSize', 18); colorbar('FontSize', 16);
 subplot(1,2,2);
-imagesc(cov_blurry);            % coverage image, blurry
-axis image off; colormap gray; clim([0 cmax]);       % same scale
+imagesc(cov_blurry); % coverage image, blurry
+axis image off; colormap gray; clim([0 cmax]); % same scale
 title('Coverage, blurry', 'FontSize', 18); colorbar('FontSize', 16);
 exportgraphics(gcf, 'clinical_coverage.pdf', ...
     'ContentType', 'vector');
@@ -112,11 +108,11 @@ exportgraphics(gcf, 'clinical_coverage.pdf', ...
 %% 3. Bench point-source responses (columns of A)  [C06]
 % TODO: plot A*e_j for a center pixel and a corner pixel, sharp and blurry.
 pb = bench.p;    % pixels per side for bench (16)
-Ab_sharp = make_forward(bench.P, bench.Q, bench.D, 0.8/pb);  % bench sharp A, w = 0.8 px converted to unit-square units
-Ab_blur  = make_forward(bench.P, bench.Q, bench.D, 2.0/pb);  % bench blurry A, w = 2 px converted to unit-square units
-mb = size(Ab_sharp,1);    % number of measurements (864); not used later, safe to delete
-kc = 8+(8-1)*pb;           % stacked index of center pixel (row 8, col 8): k = i + (j-1)p
-kk = 1;             % stacked index of corner pixel (row 1, col 1), top-left
+Ab_sharp = make_forward(bench.P, bench.Q, bench.D, 0.8/pb);  % bench sharp A w =0.8px converted to unit quare units
+Ab_blur  = make_forward(bench.P, bench.Q, bench.D, 2.0/pb);  % bench blurry A w =2px converted to unit square units
+mb = size(Ab_sharp,1);   
+kc = 8+(8-1)*pb;           % stacked index of center pixel (row 8 col 8): k = i + (j-1)p
+kk = 1;             
 
 %each peak is one ray (Figure 6) %center pixels have more taller rays becuase it is captured more whereas corners have less, I = the number of measurements, 854
 figure;
@@ -190,10 +186,7 @@ fprintf('Mean cos(theta_ik), i~=k:  sharp = %.4f,  blurry = %.4f\n', mc_sharp, m
 % so each extra measurement adds little new information (the rows are nearly redundant).
 
 %% 5. Phantom at p = 16 and p = 64  [C04] [phantom]
-% TODO: get_phantom(16,'shepp'), get_phantom(64,'shepp'); show both.
-% TODO: confirm x = X(:) ordering with a reshape round-trip test.
-% TODO: note what only p = 64 reveals (small low-contrast features).
-% TODO (optional): repeat with 'brain'.
+
 %% C04: Shepp-Logan phantom at p = 16 and p = 64
 figure;
 subplot(1,2,1);
@@ -222,7 +215,7 @@ exportgraphics(gcf, 'phantom.pdf', ...
 %%Functions: C05
 
 function i = subsetmin(mask, d)
-    idx = find(mask);      % row numbers of the rays allowed by the mask
+    idx = find(mask);   % row numbers of the rays allowed by the mask
     [~, k] = min(d(idx));  % position of the closest one among them
-    i = idx(k);                    % convert back to a row number of A
+    i = idx(k);   % convert back to a row number of A
 end
